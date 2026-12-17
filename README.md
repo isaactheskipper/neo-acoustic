@@ -1,75 +1,79 @@
-# React + TypeScript + Vite
+# Neo Acoustic & Interiors — website concept
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full multi-page website redesign for **Neo Acoustic & Interiors** (Nairobi): a design-system-driven
+Vite + React 19 + TypeScript build with 16 routes, a qualified-enquiry brief builder, a demo enquiry
+workspace, an interactive acoustic guide, per-page SEO, and Playwright journey tests.
 
-Currently, two official plugins are available:
+This is a **concept build from verified public research only** — see `RESEARCH.md` for the source
+material and the list of facts deliberately *not* invented (prices, dates, staff numbers, etc.).
+All photography is illustrative; see `ASSET_SOURCES.md`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Documents
 
-## React Compiler
+| File | What it is |
+|---|---|
+| `RESEARCH.md` | Verified company facts, services, projects, contacts; explicit unverified list |
+| `IMPROVEMENT_AUDIT.md` | Audit of the previous concept and the plan this build follows |
+| `QA_REPORT.md` | Build/lint/test/screenshot results and known limitations |
+| `ASSET_SOURCES.md` | Imagery policy (illustrative stand-ins) and the full asset inventory |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Quick start
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev        # dev server
+npm run build      # type-check + production bundle → dist/
+npm run preview    # serve the production build
+npm run lint       # ESLint
+npx playwright test  # 16 journey tests (desktop + mobile)
+npm run shoot      # 42 screenshots + console-error / overflow sweep
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Routes
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Route | Page |
+|---|---|
+| `/` | Home |
+| `/about` | Company story |
+| `/services`, `/services/:slug` | Services overview + 4 service pages |
+| `/projects`, `/projects/:slug` | Project index + 4 case studies |
+| `/industries` | Industries served |
+| `/how-we-work` | Process |
+| `/insights`, `/insights/:slug` | Insights index + 3 articles |
+| `/acoustic-guide` | Interactive acoustic explainer |
+| `/contact` | Contact form + call / WhatsApp / email |
+| `/brief` | Multi-step project brief builder → enquiry with `NAI-YYYY-NNNN` reference |
+| `/studio` | Demo enquiry workspace (local repository viewer) |
+| `/company` | Printable company profile |
+| `*` | 404 |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Architecture
 
-```
+- **Design system** — `src/styles/tokens.css` defines the palette (charcoal `#252522`, warm stone
+  `#D5C5AA`, ivory `#F4F0E8`, bronze `#967653`, deep neutral `#171815`) and the Manrope/Inter type
+  scale; `base.css` / `components.css` / `forms.css` / `print.css` build on those variables.
+- **Typed data layer** — `src/data/` (`company`, `services`, `projects`, `industries`, `articles`,
+  `guide`); pages render from data, not inline copy.
+- **Enquiry repository** — `src/lib/enquiries.ts` abstracts persistence (currently `localStorage`
+  demo mode, swap-ready for a real API).
+- **Routing & shell** — `react-router-dom` with route-level code splitting (`src/App.tsx`),
+  breadcrumbs, mobile nav, focus-on-route-change, skip link.
+- **SEO** — `src/components/Seo.tsx` sets per-page titles/descriptions/OG; LocalBusiness JSON-LD is
+  generated only from verified fields.
+- **Motion** — `motion` with reduced-motion fallbacks (`src/components/Reveal.tsx`).
+
+## Testing & QA
+
+- `tests/journeys.spec.ts` — the nine customer journeys from the brief, run at desktop (1440) and
+  mobile (iPhone 12) viewports; see `QA_REPORT.md` for the latest results.
+- `scripts/shoot.mjs` — captures every key page at 7 widths (1920→360) and fails loudly on console
+  errors or horizontal overflow; output lands in `screenshots/`.
+- Journey tests run against the production build via `vite preview` on port 4173.
+
+## Launch checklist (before going live)
+
+1. Swap the `localStorage` enquiry repository in `src/lib/enquiries.ts` for a real API/mail route.
+2. Remove `/studio` from navigation (it is a demo surface).
+3. Replace illustrative photography with client-owned images and drop the disclaimers per
+   `ASSET_SOURCES.md`.
+4. Add the missing verified facts as the client supplies them (see `RESEARCH.md` unverified list).

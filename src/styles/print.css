@@ -1,0 +1,64 @@
+/* Print: the company profile page exports as a clean PDF. */
+
+@media print {
+  .site-header,
+  .site-footer,
+  .crumbs,
+  .no-print,
+  .mobile-nav,
+  .skip-link {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .section {
+    padding-block: 12pt;
+  }
+
+  .section--dark,
+  .page-hero,
+  .cta-band {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .section--dark h1,
+  .section--dark h2,
+  .section--dark h3,
+  .page-hero h1,
+  .cta-band h2 {
+    color: #000 !important;
+  }
+
+  .card,
+  .fact-row div,
+  .steps li {
+    border: 1px solid #999;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #444;
+  }
+
+  .hero {
+    min-height: 0;
+  }
+
+  .hero__scrim {
+    display: none;
+  }
+}
