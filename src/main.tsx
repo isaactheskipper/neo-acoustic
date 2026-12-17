@@ -22,10 +22,8 @@ import App from './App'
   const params = new URLSearchParams(window.location.search)
   const ghPath = params.get('__gh_path')
   if (ghPath) {
+    // ghPath already includes pathname + search + hash from 404.html
     window.history.replaceState({}, '', ghPath)
-    // Strip the query param from the URL without adding a history entry.
-    const clean = window.location.origin + window.location.pathname + window.location.hash
-    window.history.replaceState({}, '', clean)
   }
 })()
 
