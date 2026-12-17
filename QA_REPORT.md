@@ -16,15 +16,18 @@ features, SEO, tests), plus the Kens Metal design-system migration described in
 
 ## 2. Build output
 
-Route-level code splitting is in place; every page is its own chunk. Largest chunks:
+Route-level code splitting is in place; every page is its own chunk. Largest chunks
+(production build after the wave-2 migration):
 
 | Chunk | Raw | Gzip |
 |---|---|---|
-| `index` (shell, router, React) | 281.4 KB | 90.3 KB |
+| `index` (shell, router, React) | 289.4 KB | 91.9 KB |
 | `Reveal` (motion) | 95.0 KB | 35.4 KB |
-| `layout` (shared page layout) | 36.8 KB | 11.7 KB |
-| `BriefBuilder` (largest page) | 13.5 KB | 4.7 KB |
-| every other page | ≤9.6 KB | ≤2.8 KB |
+| `layout` (shared layout chunk) | 36.8 KB | 11.7 KB |
+| `BriefBuilder` (largest page) | 25.5 KB | 8.0 KB |
+| `drag-measure` (brief-builder utility) | 14.8 KB | 5.2 KB |
+| `Home` (second-largest page) | 13.1 KB | 4.1 KB |
+| every other page | ≤7.6 KB | ≤2.7 KB |
 
 Images: 29 files, ≈3.0 MB total, only 17 referenced by pages; see `ASSET_SOURCES.md`.
 

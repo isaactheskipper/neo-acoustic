@@ -14,6 +14,7 @@ All photography is illustrative; see `ASSET_SOURCES.md`.
 |---|---|
 | `RESEARCH.md` | Verified company facts, services, projects, contacts; explicit unverified list |
 | `IMPROVEMENT_AUDIT.md` | Audit of the previous concept and the plan this build follows |
+| `KENS_TO_NEO_DESIGN_MAPPING.md` | Evidence-based mapping of the Kens Metal design system onto Neo (wave 2) |
 | `QA_REPORT.md` | Build/lint/test/screenshot results and known limitations |
 | `ASSET_SOURCES.md` | Imagery policy (illustrative stand-ins) and the full asset inventory |
 
@@ -50,14 +51,18 @@ npm run shoot      # 42 screenshots + console-error / overflow sweep
 ## Architecture
 
 - **Design system** — `src/styles/tokens.css` defines the palette (charcoal `#252522`, warm stone
-  `#D5C5AA`, ivory `#F4F0E8`, bronze `#967653`, deep neutral `#171815`) and the Manrope/Inter type
-  scale; `base.css` / `components.css` / `forms.css` / `print.css` build on those variables.
+  `#D5C5AA`, ivory `#F4F0E8`, bronze `#967653`, deep neutral `#171815`) on the Kens Metal role
+  architecture (ink / paper / signal / on-dark / line, fluid type and spacing scales); General Sans
+  (display) + Instrument Sans (body) are self-hosted from `public/fonts/`;
+  `base.css` / `components.css` / `forms.css` / `print.css` build on those variables. See
+  `KENS_TO_NEO_DESIGN_MAPPING.md`.
 - **Typed data layer** — `src/data/` (`company`, `services`, `projects`, `industries`, `articles`,
   `guide`); pages render from data, not inline copy.
 - **Enquiry repository** — `src/lib/enquiries.ts` abstracts persistence (currently `localStorage`
   demo mode, swap-ready for a real API).
-- **Routing & shell** — `react-router-dom` with route-level code splitting (`src/App.tsx`),
-  breadcrumbs, mobile nav, focus-on-route-change, skip link.
+- **Routing & shell** — `react-router-dom` with route-level code splitting (`src/App.tsx`); shared
+  `Header` (sticky, services mega-menu), `MobileNav` (dark full-screen drawer), `PageHero`
+  (breadcrumbs + spec rows), `SectionHead`, `CtaBand`; focus-on-route-change, skip link.
 - **SEO** — `src/components/Seo.tsx` sets per-page titles/descriptions/OG; LocalBusiness JSON-LD is
   generated only from verified fields.
 - **Motion** — `motion` with reduced-motion fallbacks (`src/components/Reveal.tsx`).
