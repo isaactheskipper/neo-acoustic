@@ -1,0 +1,45 @@
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, Phone } from 'lucide-react'
+import { company } from '../data/company'
+
+/* Dark CTA band transferred from the Kens Metal reference: oversized heading,
+   side copy and two actions (primary route + phone). */
+type CtaBandProps = {
+  label?: string
+  title?: string
+  copy?: string
+  primaryLabel?: string
+  primaryTo?: string
+}
+
+export function CtaBand({
+  label = 'Next step',
+  title = 'Begin with a site visit and a measured brief.',
+  copy = 'Tell us the space and the problem. We visit, test, and send a costed plan you approve before anything is bought or built.',
+  primaryLabel = 'Discuss your project',
+  primaryTo = '/brief',
+}: CtaBandProps) {
+  return (
+    <section className="cta-band">
+      <div className="container cta-inner">
+        <div>
+          <span className="mono-label">{label}</span>
+          <h2 style={{ marginTop: 18 }}>{title}</h2>
+        </div>
+        <div className="cta-side">
+          <p>{copy}</p>
+          <div className="cta-actions">
+            <Link to={primaryTo} className="btn btn-signal">
+              {primaryLabel}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+            <a href={company.phoneHref} className="btn btn-ghost-light">
+              <Phone size={15} aria-hidden="true" />
+              {company.phone}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

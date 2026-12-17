@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
-import { Breadcrumbs } from '../components/Breadcrumbs'
+import { PageHero } from '../components/PageHero'
+import { SectionHead } from '../components/SectionHead'
 import { articleBySlug, articles } from '../data/articles'
 import NotFound from './NotFound'
 
@@ -17,44 +19,49 @@ export default function ArticleDetail() {
         description={article.dek}
         path={`/insights/${article.slug}`}
       />
-      <div className="page-hero">
-        <div className="container">
-          <Breadcrumbs trail={[{ to: '/insights', label: 'Insights' }, { label: article.title }]} />
-          <p className="eyebrow" style={{ marginTop: 'var(--s-5)' }}>
-            {article.topic} · {article.minutes} min read
-          </p>
-          <h1 style={{ maxWidth: '22ch' }}>{article.title}</h1>
-          <p className="lead">{article.dek}</p>
-        </div>
-      </div>
+      <PageHero
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Insights', to: '/insights' }, { label: article.title }]}
+        label={`${article.topic} · ${article.minutes} min`}
+        title={article.title}
+        lead={article.dek}
+      />
 
       <section className="section">
-        <div className="container" style={{ maxWidth: 780 }}>
-          {article.body.map((block, i) => (
-            <div key={i} style={{ marginBottom: 'var(--s-6)' }}>
-              {block.heading && <h2 style={{ fontSize: '1.35rem', marginBottom: 'var(--s-3)' }}>{block.heading}</h2>}
-              <p>{block.text}</p>
-            </div>
-          ))}
-          <p className="muted">
-            General practice knowledge for this concept; not advice about a specific building until it has been
-            visited and measured.
+        <div className="container container-narrow">
+          <div className="prose">
+            {article.body.map((block, i) => (
+              <div key={i} style={{ marginBottom: 'var(--spacing-8)' }}>
+                {block.heading && (
+                  <h2 style={{ fontSize: 'var(--fs-h3)', marginBottom: 'var(--spacing-3)' }}>{block.heading}</h2>
+                )}
+                <p>{block.text}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mono" style={{ marginTop: 'var(--spacing-8)', color: 'var(--muted-2)' }}>
+            General practice knowledge for this concept; not advice about a specific building until
+            it has been visited and measured.
           </p>
         </div>
       </section>
 
-      <section className="section section--alt">
+      <section className="section paper-2-band">
         <div className="container">
-          <div className="section-head">
-            <h2>Keep reading</h2>
-          </div>
-          <div className="grid grid--2">
+          <SectionHead label="Keep reading" title="More plain explanations" />
+          <div className="card-grid card-grid--2">
             {others.map((a) => (
               <Link key={a.slug} className="card" to={`/insights/${a.slug}`}>
                 <div className="card__body">
-                  <span className="card__tag">{a.topic}</span>
+                  <div className="card__meta">
+                    <span>{a.topic}</span>
+                    <span>{a.minutes} min</span>
+                  </div>
                   <h3>{a.title}</h3>
                   <p>{a.dek}</p>
+                  <div className="card__foot">
+                    <span>Read</span>
+                    <ArrowUpRight size={16} aria-hidden="true" className="card__link-arrow" />
+                  </div>
                 </div>
               </Link>
             ))}

@@ -2,7 +2,8 @@
 
 Date: 17 December 2026 · Stack: Vite 8 + React 19 + TypeScript 6, Playwright 1.66, system Chrome.
 Scope: the full redesign described in `IMPROVEMENT_AUDIT.md` (design system, 16 routes, business
-features, SEO, tests).
+features, SEO, tests), plus the Kens Metal design-system migration described in
+`KENS_TO_NEO_DESIGN_MAPPING.md` (wave 2, §8).
 
 ## 1. Verification summary
 
@@ -59,8 +60,9 @@ Result: clean on all 42. Pages covered: `home`, `service-acoustics`, `project-am
 - Palette locked to the brief: charcoal `#252522`, warm stone `#D5C5AA`, ivory `#F4F0E8`,
   bronze `#967653`, deep neutral `#171815` — defined once as CSS variables in
   `src/styles/tokens.css`.
-- Type: Manrope (headings/statements) + Inter (body/UI), bundled via Fontsource; role scale
-  (display → metadata) with 16px minimum body and 1.5–1.75 line height.
+- Type: General Sans (display/headings/nav/buttons) + Instrument Sans (body/UI), self-hosted
+  from `public/fonts/` (wave 2; see §8). Role scale (display → metadata) with 16px minimum
+  body and 1.5–1.75 line height.
 - Reduced motion respected (reveal animations degrade to instant); print stylesheet for the
   company profile page.
 - Per-page SEO: unique titles/descriptions via the `Seo` component; LocalBusiness JSON-LD built
@@ -85,3 +87,32 @@ npm run preview -- --port 4173 --strictPort &   # serve the build
 npx playwright test    # 16 journey tests
 node scripts/shoot.mjs # 42 screenshots + overflow/error sweep
 ```
+
+## 8. Wave 2 — Kens Metal design-system migration (17 December 2026)
+
+The full design system, layout language and brief-builder workflow were re-based on the
+Kens Metal concept, with Neo's warm charcoal/ivory/bronze identity kept (see
+`KENS_TO_NEO_DESIGN_MAPPING.md` for the evidence-based mapping). Re-verified after the migration:
+
+| Gate | Result |
+|---|---|
+| `npm run build` | **Pass** — 0 errors, ~0.6 s |
+| `npm run lint` | **Pass** — 0 warnings |
+| `npx playwright test` | **Pass** — 16/16 desktop + mobile |
+| `node scripts/shoot.mjs` | **Pass** — 42 captures, no console errors, no horizontal overflow |
+
+What changed on top of wave 1:
+
+- **Type:** General Sans + Instrument Sans, self-hosted in `public/fonts/`; the
+  `@fontsource/inter` and `@fontsource/manrope` dependencies were removed as unused.
+- **Tokens:** Kens' role architecture (ink / paper / signal / on-dark / line, fluid type and
+  spacing scales, container widths, radii, motion curves) with Neo's hex values.
+- **Shared components:** new `SectionHead`, `PageHero` (grid-paper background + breadcrumbs +
+  aside spec rows), `CtaBand`, `MobileNav` (dark full-screen accordion drawer); `Breadcrumbs`
+  was removed in favour of the breadcrumb row inside `PageHero`.
+- **Brief builder:** rebuilt as 8 clickable step chips (Type → Services → Specs → Location →
+  Budget → References → Contact → Review) with sticky dark live summary, service-conditional
+  questions, drag-and-drop reference uploads and per-row edit on review; data in
+  `src/data/briefBuilder.ts`, FAQs in `src/data/serviceFaqs.ts`.
+- **Verified facts only:** the hero stat rail and aside rows use verified facts (founded
+  March 2009, four service lines, in-house workshop, before/after testing) — nothing fabricated.

@@ -1,12 +1,15 @@
 /* Print: the company profile page exports as a clean PDF. */
 
 @media print {
+  .utility-bar,
   .site-header,
   .site-footer,
-  .crumbs,
+  .breadcrumbs,
   .no-print,
   .mobile-nav,
-  .skip-link {
+  .skip-link,
+  .cta-band,
+  .industries-band {
     display: none !important;
   }
 
@@ -20,23 +23,25 @@
     padding-block: 12pt;
   }
 
-  .section--dark,
   .page-hero,
-  .cta-band {
+  .paper-2-band,
+  .dark-band {
     background: #fff !important;
     color: #000 !important;
   }
 
-  .section--dark h1,
-  .section--dark h2,
-  .section--dark h3,
+  .page-hero::after {
+    display: none;
+  }
+
   .page-hero h1,
-  .cta-band h2 {
+  .dark-band h1,
+  .dark-band h2,
+  .dark-band h3 {
     color: #000 !important;
   }
 
   .card,
-  .fact-row div,
   .steps li {
     border: 1px solid #999;
     box-shadow: none;
@@ -56,9 +61,5 @@
 
   .hero {
     min-height: 0;
-  }
-
-  .hero__scrim {
-    display: none;
   }
 }

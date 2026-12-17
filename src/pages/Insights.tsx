@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
-import { Breadcrumbs } from '../components/Breadcrumbs'
+import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
 import { articles } from '../data/articles'
 
@@ -13,35 +13,34 @@ export default function Insights() {
         description="Educational articles on soundproofing versus absorption, classroom acoustics and fit-outs in buildings that keep trading."
         path="/insights"
       />
-      <div className="page-hero">
-        <div className="container">
-          <Breadcrumbs trail={[{ label: 'Insights' }]} />
-          <p className="eyebrow" style={{ marginTop: 'var(--s-5)' }}>
-            Insights
-          </p>
-          <h1>Explanations before you spend.</h1>
-          <p className="lead">
-            Short, plain articles on the decisions clients actually face. General practice knowledge — no product
-            claims, no invented figures.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Insights' }]}
+        label="Insights"
+        title="Explanations before you spend."
+        lead="Short, plain articles on the decisions clients actually face. General practice knowledge — no product claims, no invented figures."
+        aside={[
+          { label: 'Articles', value: String(articles.length).padStart(2, '0') },
+          { label: 'Nature', value: 'Practice knowledge' },
+        ]}
+      />
 
       <section className="section">
         <div className="container">
-          <div className="grid grid--3">
+          <div className="card-grid">
             {articles.map((a, i) => (
               <Reveal key={a.slug} delay={i * 0.06} as="article">
-                <Link className="card" to={`/insights/${a.slug}`} style={{ height: '100%' }}>
+                <Link className="card" to={`/insights/${a.slug}`}>
                   <div className="card__body">
-                    <span className="card__tag">
-                      {a.topic} · {a.minutes} min read
-                    </span>
-                    <h2 style={{ fontSize: '1.3rem' }}>{a.title}</h2>
+                    <div className="card__meta">
+                      <span>{a.topic}</span>
+                      <span>{a.minutes} min read</span>
+                    </div>
+                    <h2>{a.title}</h2>
                     <p>{a.dek}</p>
-                    <span className="card__link">
-                      Read the article <ArrowRight size={15} aria-hidden="true" />
-                    </span>
+                    <div className="card__foot">
+                      <span>Read the article</span>
+                      <ArrowUpRight size={16} aria-hidden="true" className="card__link-arrow" />
+                    </div>
                   </div>
                 </Link>
               </Reveal>

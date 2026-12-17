@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
-import { Breadcrumbs } from '../components/Breadcrumbs'
-import { Reveal } from '../components/Reveal'
+import { PageHero } from '../components/PageHero'
+import { CtaBand } from '../components/CtaBand'
 import { services } from '../data/services'
 
 export default function ServicesOverview() {
@@ -13,57 +13,87 @@ export default function ServicesOverview() {
         description="Four principal service lines from one Nairobi team: interior design and fit-outs, acoustic solutions, custom joinery and construction & renovations."
         path="/services"
       />
-      <div className="page-hero">
-        <div className="container">
-          <Breadcrumbs trail={[{ label: 'Services' }]} />
-          <p className="eyebrow" style={{ marginTop: 'var(--s-5)' }}>
-            Services
-          </p>
-          <h1>Four lines that cover a project end to end.</h1>
-          <p className="lead">
-            A fit-out needs interiors, sound control, joinery and build hands that coordinate. Here they sit in one
-            company, so the detail on the drawing is the detail on site.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Services' }]}
+        label="Capability / 04"
+        title="Four lines that cover a project end to end."
+        lead="A fit-out needs interiors, sound control, joinery and build hands that coordinate. Here they sit in one company, so the detail on the drawing is the detail on site."
+        aside={[
+          { label: 'Lines', value: '04' },
+          { label: 'Joinery', value: 'In-house workshop' },
+          { label: 'Acoustics', value: 'Tested before & after' },
+        ]}
+      />
 
       <section className="section">
         <div className="container">
-          <div className="grid grid--2">
-            {services.map((s, i) => (
-              <Reveal key={s.slug} delay={i * 0.06} as="article">
-                <Link className="card" to={`/services/${s.slug}`} style={{ height: '100%' }}>
-                  <div className="card__media">
-                    <img src={s.image} alt={s.imageAlt} loading="lazy" />
-                  </div>
-                  <div className="card__body">
-                    <span className="card__tag">Service</span>
-                    <h2 style={{ fontSize: '1.4rem' }}>{s.name}</h2>
-                    <p>{s.intro}</p>
-                    <ul className="check-list" style={{ marginTop: 'var(--s-2)' }}>
-                      {s.capabilities.flatMap((c) => c.items).slice(0, 4).map((item) => (
-                        <li key={item}>
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M4 12.5 9.5 18 20 6.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <span className="card__link">
-                      Full capability list <ArrowRight size={15} aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
+          <div className="service-rows">
+            {services.map((service, index) => (
+              <div key={service.slug} className="service-row">
+                <Link
+                  to={`/services/${service.slug}`}
+                  className="service-row-mobile-link"
+                  aria-label={`View ${service.name}`}
+                />
+                <span className="service-row-index">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>
+                    <Link to={`/services/${service.slug}`} className="service-row-title">
+                      {service.name}
+                    </Link>
+                  </h3>
+                  <p>{service.short}</p>
+                </div>
+                <div className="service-caps">
+                  {service.capabilities.flatMap((group) => group.items).slice(0, 3).map((cap) => (
+                    <span key={cap}>{cap}</span>
+                  ))}
+                </div>
+                <span className="service-row-arrow">
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </span>
+              </div>
             ))}
           </div>
-          <p className="muted" style={{ marginTop: 'var(--s-6)' }}>
-            Flooring and epoxy works — carpet and carpet tile, epoxy, vinyl, solid and engineered wood — run inside
-            the construction line as a dedicated capability.
+          <p className="mono" style={{ marginTop: 'var(--spacing-6)', color: 'var(--muted-2)' }}>
+            Flooring and epoxy works — carpet and carpet tile, epoxy, vinyl, solid and engineered
+            wood — run inside the construction line as a dedicated capability.
           </p>
         </div>
       </section>
+
+      {/* ---------- Full detail, alternating ---------- */}
+      {services.map((service, index) => (
+        <section key={service.slug} className={`section${index % 2 === 0 ? ' paper-2-band' : ''}`}>
+          <div className="container">
+            <div className={`split${index % 2 === 1 ? ' split--media-first' : ''}`}>
+              <div className="split-media">
+                <img src={service.image} alt={service.imageAlt} loading="lazy" />
+                <span className="media-tag">{String(index + 1).padStart(2, '0')} / {service.name}</span>
+              </div>
+              <div className="split-body">
+                <span className="mono-label">Service / {String(index + 1).padStart(2, '0')}</span>
+                <h2>{service.name}</h2>
+                <p>{service.intro}</p>
+                <div className="service-caps" style={{ margin: '18px 0 22px' }}>
+                  {service.capabilities.map((group) => (
+                    <span key={group.group}>{group.group}</span>
+                  ))}
+                </div>
+                <Link to={`/services/${service.slug}`} className="link-arrow">
+                  Full capability list
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+
+      <CtaBand
+        title="Not sure which line your project needs?"
+        copy="Describe the space and the problem in the brief builder — or call. The five-stage process starts with listening, and the plan is costed before anything is bought."
+      />
     </>
   )
 }

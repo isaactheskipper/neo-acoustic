@@ -36,13 +36,14 @@ for (const [name, path] of PAGES) {
     page.on('pageerror', (e) => errors.push(`${name}@${w}: pageerror ${e.message}`))
     await page.goto(BASE + path, { waitUntil: 'networkidle' })
     // trigger the scroll-reveal layers before the stitched capture
+    // (instant: the site sets scroll-behavior: smooth, which would interrupt the sweep)
     await page.evaluate(async () => {
       const step = window.innerHeight * 0.8
       for (let y = 0; y < document.body.scrollHeight; y += step) {
-        window.scrollTo(0, y)
+        window.scrollTo({ top: y, behavior: 'instant' })
         await new Promise((r) => setTimeout(r, 60))
       }
-      window.scrollTo(0, 0)
+      window.scrollTo({ top: 0, behavior: 'instant' })
     })
     await page.waitForTimeout(700)
     // overflow check

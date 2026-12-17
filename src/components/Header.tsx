@@ -1,30 +1,115 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { Menu, X, ChevronDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MapPin, Menu, Phone } from 'lucide-react'
 import { services } from '../data/services'
+import { company } from '../data/company'
+import { MobileNav } from './MobileNav'
 
-const primary = [
-  { to: '/projects', label: 'Projects' },
-  { to: '/industries', label: 'Industries' },
-  { to: '/how-we-work', label: 'How we work' },
-  { to: '/about', label: 'About' },
-  { to: '/insights', label: 'Insights' },
-  { to: '/contact', label: 'Contact' },
+/* Header structure and interaction model transferred from the Kens Metal
+   reference: utility bar, sticky paper header, mega-panel dropdown with a
+   dark intro column, signal CTA, and a full-screen accordion mobile drawer. */
+
+const PRIMARY = [
+  { to: '/projects', label: 'Projects', match: '/projects' },
+  { to: '/industries', label: 'Industries', match: '/industries' },
+  { to: '/how-we-work', label: 'How we work', match: '/how-we-work' },
+  { to: '/about', label: 'About', match: '/about' },
+  { to: '/insights', label: 'Insights', match: '/insights' },
+  { to: '/contact', label: 'Contact', match: '/contact' },
 ]
 
 export function Header() {
-  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [menu, setMenu] = useState<'services' | null>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const closeTimer = useRef<number | null>(null)
+  const servicesTrigger = useRef<HTMLButtonElement>(null)
+  const servicesWrap = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
 
-  const close = () => setOpen(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    // Close overlays after a route change without setting state synchronously in the effect body.
+    const id = window.setTimeout(() => {
+      setMenu(null)
+      setMobileOpen(false)
+    }, 0)
+    return () => window.clearTimeout(id)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!menu) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenu(null)
+        servicesTrigger.current?.focus()
+      }
+    }
+    const onPointer = (event: PointerEvent) => {
+      const wrap = servicesWrap.current
+      if (wrap && !wrap.contains(event.target as Node)) setMenu(null)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
+  }, [menu])
+
+  const openMenu = (key: Exclude<typeof menu, null>) => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    setMenu(key)
+  }
+
+  const scheduleClose = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => setMenu(null), 140)
+  }
+
+  const handleMenuBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    const wrap = servicesWrap.current
+    if (wrap && event.relatedTarget && !wrap.contains(event.relatedTarget as Node)) {
+      setMenu((current) => (current === 'services' ? null : current))
+    }
+  }
 
   return (
     <>
-      <header className="site-header">
-        <div className="container site-header__inner">
-          <Link to="/" className="brand" onClick={close}>
+      <div className="utility-bar">
+        <div className="container utility-inner">
+          <span className="utility-location">
+            <MapPin size={13} aria-hidden="true" />
+            {company.address.street}, {company.address.area}, {company.address.city}
+          </span>
+          <div className="utility-meta">
+            <span className="utility-iso">
+              Building since {company.founded}
+            </span>
+            <a href={company.phoneHref}>
+              <Phone size={13} aria-hidden="true" />
+              {company.phone}
+            </a>
+            <a className="utility-email" href={`mailto:${company.email}`}>
+              <Mail size={13} aria-hidden="true" />
+              {company.email}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
+        <div className="container header-inner">
+          <Link className="brand" to="/" aria-label={`${company.shortName} — home`}>
             <svg className="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
-              <rect width="64" height="64" rx="14" fill="#252522" />
-              <path d="M18 46V18h4.8l12.4 19.2V18H40v28h-4.7L22.9 26.6V46H18z" fill="#F4F0E8" />
+              <rect width="64" height="64" rx="10" fill="#1a1b17" />
+              <path d="M18 46V18h4.8l12.4 19.2V18H40v28h-4.7L22.9 26.6V46H18z" fill="#f4f0e8" />
               <rect x="18" y="50" width="28" height="3" rx="1.5" fill="#967653" />
             </svg>
             <span className="brand__name">
@@ -33,76 +118,100 @@ export function Header() {
             </span>
           </Link>
 
-          <nav className="site-nav" aria-label="Main">
-            <div className="site-nav__item">
-              <NavLink to="/services" className="site-nav__link">
-                Services <ChevronDown size={14} aria-hidden="true" />
-              </NavLink>
-              <div className="site-nav__dropdown">
-                <Link to="/services">
-                  <strong>All services</strong>
-                  <span>Four principal lines, one team</span>
-                </Link>
-                {services.map((s) => (
-                  <Link key={s.slug} to={`/services/${s.slug}`}>
-                    <strong>{s.name}</strong>
-                    <span>{s.short.split('.')[0]}</span>
-                  </Link>
-                ))}
+          <nav className="desktop-nav" aria-label="Primary">
+            <div
+              className="nav-item"
+              ref={servicesWrap}
+              onMouseEnter={() => openMenu('services')}
+              onMouseLeave={scheduleClose}
+              onBlur={(event) => handleMenuBlur(event)}
+            >
+              <button
+                ref={servicesTrigger}
+                className={`nav-trigger${menu === 'services' ? ' is-open' : ''}${pathname.startsWith('/services') ? ' is-active' : ''}`}
+                aria-expanded={menu === 'services'}
+                aria-controls="services-menu"
+                onClick={() => setMenu((current) => (current === 'services' ? null : 'services'))}
+              >
+                Services
+                <ChevronDown size={15} aria-hidden="true" />
+              </button>
+
+              <div
+                id="services-menu"
+                className={`mega-panel${menu === 'services' ? ' is-open' : ''}`}
+                aria-hidden={menu !== 'services'}
+              >
+                <div className="mega-inner">
+                  <div className="mega-intro">
+                    <span className="mono-label">Capability / 04</span>
+                    <h3>Four lines.<br />One accountable team.</h3>
+                    <p>
+                      Interior design and build, acoustic solutions, joinery from our own
+                      workshop, and construction — specified, made and installed together.
+                    </p>
+                    <Link to="/services" className="mega-all">
+                      Explore all services <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+                  <div className="mega-content">
+                    <span className="mega-content-label">Service directory</span>
+                    <div className="mega-grid">
+                      {services.map((service, index) => (
+                        <Link key={service.slug} to={`/services/${service.slug}`} className="mega-link">
+                          <span className="mega-index">{String(index + 1).padStart(2, '0')}</span>
+                          <span className="mega-copy">
+                            <strong>{service.name}</strong>
+                            <em>{service.short}</em>
+                          </span>
+                          <ArrowUpRight size={15} aria-hidden="true" className="mega-arrow" />
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="mega-foot">
+                      <p>
+                        Not sure which line fits? <Link to="/acoustic-guide">Read the acoustic guide</Link>{' '}
+                        or describe the problem.
+                      </p>
+                      <Link to="/brief" className="mega-cta">
+                        Discuss your project <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            {primary.map((p) => (
-              <NavLink key={p.to} to={p.to} className="site-nav__link">
-                {p.label}
-              </NavLink>
+
+            {PRIMARY.map((item) => (
+              <Link
+                key={item.to}
+                className={`nav-link${pathname.startsWith(item.match) ? ' is-active' : ''}`}
+                to={item.to}
+              >
+                {item.label}
+              </Link>
             ))}
           </nav>
 
-          <Link to="/brief" className="btn btn--primary btn--sm header-cta">
-            Discuss your project
-          </Link>
-
-          <button
-            type="button"
-            className="nav-toggle"
-            aria-expanded={open}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-          </button>
+          <div className="header-actions">
+            <Link to="/brief" className="btn btn-signal header-cta">
+              Discuss your project
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+            <button
+              className="menu-toggle"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu size={22} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
-      {open && (
-        <div className="mobile-nav" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="mobile-nav__head">
-            <span className="brand__name">Neo Acoustic &amp; Interiors</span>
-            <button type="button" className="mobile-nav__close" aria-label="Close menu" onClick={close}>
-              <X size={22} aria-hidden="true" />
-            </button>
-          </div>
-          <Link to="/services" onClick={close}>
-            Services <small>Four principal lines</small>
-          </Link>
-          {services.map((s) => (
-            <Link key={s.slug} to={`/services/${s.slug}`} onClick={close}>
-              {s.name} <small>{s.short.split('.')[0]}</small>
-            </Link>
-          ))}
-          {primary.map((p) => (
-            <Link key={p.to} to={p.to} onClick={close}>
-              {p.label}
-            </Link>
-          ))}
-          <Link to="/brief" onClick={close}>
-            Discuss your project <small>Project brief builder</small>
-          </Link>
-          <Link to="/studio" onClick={close}>
-            Enquiry workspace <small>Demo only</small>
-          </Link>
-        </div>
-      )}
+      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} />
     </>
   )
 }

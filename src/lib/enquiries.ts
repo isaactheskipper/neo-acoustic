@@ -41,6 +41,9 @@ export type Enquiry = {
   timeline: string
   contact: { name: string; email: string; phone?: string }
   files: EnquiryFile[]
+  /* Structured specification answers captured by the brief builder
+     (conditional questions per service). Optional: older records lack it. */
+  specs?: { label: string; value: string }[]
   status: EnquiryStatus
   notes: string[]
   history: { status: EnquiryStatus; at: string }[]

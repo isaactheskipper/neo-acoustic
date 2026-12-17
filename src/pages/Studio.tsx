@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import { Seo } from '../components/Seo'
+import { PageHero } from '../components/PageHero'
 import {
   store,
   formatDate,
@@ -50,38 +52,39 @@ export default function Studio() {
         description="Private demonstration workspace showing how incoming project enquiries could be listed, reviewed and progressed. Local demo data only."
         path="/studio"
       />
-      <div className="page-hero">
-        <div className="container">
-          <p className="eyebrow" style={{ marginTop: 'var(--s-2)' }}>
-            Internal · demonstration
-          </p>
-          <h1>Enquiry workspace.</h1>
-          <p className="lead">
-            How the company could work its incoming enquiries: list, detail, status and notes. This is a private
-            prototype with local demo data — not a production CRM and not connected to Neo.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Enquiry workspace' }]}
+        label="Internal · demonstration"
+        title="Enquiry workspace."
+        lead="How the company could work its incoming enquiries: list, detail, status and notes. This is a private prototype with local demo data — not a production CRM and not connected to Neo."
+        aside={[
+          { label: 'Records', value: rows ? String(rows.length).padStart(2, '0') : '—' },
+          { label: 'Storage', value: 'This browser only' },
+          { label: 'Source', value: 'Local prototype' },
+        ]}
+      />
 
       <section className="section">
         <div className="container">
-          <div className="demo-banner" style={{ marginBottom: 'var(--s-6)' }}>
-            <strong>Demo mode.</strong> Records live in this browser only (localStorage). Entries marked “Demo
-            record” are sample data written for this concept; anything you submit from the brief builder or the
-            contact form appears here on this device.
+          <div className="demo-banner" style={{ marginBottom: 'var(--spacing-8)' }}>
+            <Check size={16} aria-hidden="true" />
+            <span>
+              <strong>Demo mode.</strong> Records live in this browser only (localStorage). Entries
+              marked “Demo record” are sample data written for this concept; anything you submit from
+              the brief builder or the contact form appears here on this device.
+            </span>
           </div>
 
           {rows === null ? (
-            <p className="muted" aria-busy="true">Loading enquiries…</p>
+            <p style={{ color: 'var(--muted)' }} aria-busy="true">Loading enquiries…</p>
           ) : rows.length === 0 ? (
-            <div className="card">
-              <div className="card__body">
-                <h2 style={{ fontSize: '1.3rem' }}>No enquiries yet</h2>
-                <p className="lead">
-                  Submit the <Link to="/brief">project brief builder</Link> or the <Link to="/contact">contact
-                  form</Link> and the enquiry will appear here.
-                </p>
-              </div>
+            <div className="empty-state">
+              <h3>No enquiries yet</h3>
+              <p>
+                Submit the <Link to="/brief" style={{ textDecoration: 'underline' }}>project brief builder</Link> or
+                the <Link to="/contact" style={{ textDecoration: 'underline' }}>contact form</Link> and the
+                enquiry will appear here.
+              </p>
             </div>
           ) : (
             <div className="studio">
@@ -96,7 +99,7 @@ export default function Studio() {
                         <span>{r.location}</span>
                         <span>{r.budget}</span>
                         <span>{formatDate(r.createdAt)}</span>
-                        {r.demo && <span className="chip" style={{ padding: '1px 8px', fontSize: '0.7rem' }}>Demo record</span>}
+                        {r.demo && <span style={{ color: 'var(--signal-deep)' }}>Demo record</span>}
                       </span>
                       <span className={`status-chip ${STATUS_CLASS[r.status]}`}>{STATUS_LABEL[r.status]}</span>
                     </button>
@@ -105,127 +108,148 @@ export default function Studio() {
               </ul>
 
               {current && (
-                <div className="card">
-                  <div className="card__body" style={{ gap: 'var(--s-5)' }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-3)', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div>
-                        <span className="card__tag">{current.ref}</span>
-                        <h2 style={{ fontSize: '1.4rem', marginTop: 'var(--s-2)' }}>{current.service}</h2>
-                      </div>
-                      <label style={{ display: 'grid', gap: 'var(--s-2)', fontSize: 'var(--t-small)', fontWeight: 600 }}>
-                        Status
-                        <select value={current.status} onChange={(e) => setStatus(e.target.value as EnquiryStatus)} style={{ minWidth: 160, padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--line-strong)' }}>
-                          {STATUSES.map((s) => (
-                            <option key={s} value={s}>
-                              {STATUS_LABEL[s]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                <div className="qb-panel">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-4)', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--spacing-6)' }}>
+                    <div>
+                      <span className="mono-label">{current.ref}</span>
+                      <h2 style={{ fontSize: 'var(--fs-h3)', marginTop: 10 }}>{current.service}</h2>
                     </div>
+                    <div className="field" style={{ minWidth: 180 }}>
+                      <label htmlFor="status-select">Status</label>
+                      <select
+                        id="status-select"
+                        value={current.status}
+                        onChange={(e) => setStatus(e.target.value as EnquiryStatus)}
+                        style={{ minHeight: 44 }}
+                      >
+                        {STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {STATUS_LABEL[s]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
 
-                    <dl className="review" style={{ marginBottom: 0 }}>
-                      <div>
-                        <dt>Received</dt>
-                        <dd>{formatDate(current.createdAt)}</dd>
-                        <span />
-                      </div>
-                      <div>
-                        <dt>Source</dt>
-                        <dd>{current.source === 'demo' ? 'Demo record' : current.source === 'brief-builder' ? 'Project brief builder' : 'Contact form'}</dd>
-                        <span />
-                      </div>
-                      <div>
-                        <dt>Property</dt>
-                        <dd>{current.propertyType}</dd>
-                        <span />
-                      </div>
-                      <div>
-                        <dt>Location</dt>
-                        <dd>{current.location}</dd>
-                        <span />
-                      </div>
-                      <div>
-                        <dt>Budget range</dt>
-                        <dd>{current.budget}</dd>
-                        <span />
-                      </div>
-                      <div>
-                        <dt>Timeline</dt>
-                        <dd>{current.timeline}</dd>
-                        <span />
-                      </div>
-                      <div>
-                        <dt>Contact</dt>
-                        <dd>
+                  <table className="spec-table" style={{ marginBottom: 'var(--spacing-6)' }}>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Received</th>
+                        <td>{formatDate(current.createdAt)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Source</th>
+                        <td>{current.source === 'demo' ? 'Demo record' : current.source === 'brief-builder' ? 'Project brief builder' : 'Contact form'}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Property</th>
+                        <td>{current.propertyType}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Location</th>
+                        <td>{current.location}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Budget range</th>
+                        <td>{current.budget}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Timeline</th>
+                        <td>{current.timeline}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Contact</th>
+                        <td>
                           {current.contact.name} · {current.contact.email}
                           {current.contact.phone ? ` · ${current.contact.phone}` : ''}
-                        </dd>
-                        <span />
-                      </div>
-                    </dl>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
 
-                    <div>
-                      <h3 style={{ fontSize: '1rem', marginBottom: 'var(--s-2)' }}>The brief</h3>
-                      <p>{current.description}</p>
-                    </div>
+                  <div className="capability-group">
+                    <h3>The brief</h3>
+                    <p style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', lineHeight: 1.6 }}>{current.description}</p>
+                  </div>
 
-                    {current.files.length > 0 && (
-                      <div>
-                        <h3 style={{ fontSize: '1rem', marginBottom: 'var(--s-2)' }}>References</h3>
-                        <ul className="uploader__list">
-                          {current.files.map((f, i) => (
-                            <li key={i}>
-                              <span>
-                                {f.name} · {Math.max(1, Math.round(f.size / 1024))} KB
-                                {f.stored ? '' : ' · noted only (demo size cap)'}
-                              </span>
-                              {f.dataUrl && (
-                                <a href={f.dataUrl} download={f.name} style={{ fontWeight: 600, fontSize: 'var(--t-small)' }}>
-                                  Download
-                                </a>
-                              )}
-                            </li>
+                  {current.specs && current.specs.length > 0 && (
+                    <div className="capability-group">
+                      <h3>Specification answers</h3>
+                      <table className="spec-table">
+                        <tbody>
+                          {current.specs.map((s) => (
+                            <tr key={s.label}>
+                              <th scope="row">{s.label}</th>
+                              <td>{s.value}</td>
+                            </tr>
                           ))}
-                        </ul>
-                      </div>
-                    )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
 
-                    <div>
-                      <h3 style={{ fontSize: '1rem', marginBottom: 'var(--s-2)' }}>Notes</h3>
-                      <ul className="check-list" style={{ marginBottom: 'var(--s-3)' }}>
-                        {current.notes.length === 0 && <li className="muted">No notes yet.</li>}
-                        {current.notes.map((n, i) => (
+                  {current.files.length > 0 && (
+                    <div className="capability-group">
+                      <h3>References</h3>
+                      <ul className="qb-file-list">
+                        {current.files.map((f, i) => (
                           <li key={i}>
-                            <span>{n}</span>
+                            <span>
+                              {f.name}
+                              {f.stored ? '' : ' · noted only (demo size cap)'}
+                            </span>
+                            <span className="qb-file-size">{Math.max(1, Math.round(f.size / 1024))} KB</span>
+                            {f.dataUrl ? (
+                              <a href={f.dataUrl} download={f.name} style={{ color: 'var(--signal-deep)', fontSize: 'var(--fs-xxs)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                                Download
+                              </a>
+                            ) : (
+                              <span />
+                            )}
                           </li>
                         ))}
                       </ul>
-                      <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
-                        <label className="visually-hidden" htmlFor="note-input">
-                          Add a note
-                        </label>
+                    </div>
+                  )}
+
+                  <div className="capability-group">
+                    <h3>Notes</h3>
+                    <ul className="capability-list capability-list--1">
+                      {current.notes.length === 0 && <li style={{ color: 'var(--muted)' }}>No notes yet.</li>}
+                      {current.notes.map((n, i) => (
+                        <li key={i}>{n}</li>
+                      ))}
+                    </ul>
+                    <div style={{ display: 'grid', gap: 'var(--spacing-3)', marginTop: 'var(--spacing-4)' }}>
+                      <label className="visually-hidden" htmlFor="note-input">
+                        Add a note
+                      </label>
+                      <div className="field">
                         <textarea id="note-input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note — site visit booked, quote sent…" />
-                        <div className="btn-row">
-                          <button type="button" className="btn btn--secondary btn--sm" onClick={addNote} disabled={!note.trim()}>
-                            Save note
-                          </button>
-                          {saved && <span role="status" style={{ alignSelf: 'center', color: 'var(--ok)', fontWeight: 600, fontSize: 'var(--t-small)' }}>Note saved.</span>}
-                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={addNote} disabled={!note.trim()}>
+                          Save note
+                        </button>
+                        {saved && (
+                          <span role="status" style={{ color: 'var(--success)', fontWeight: 600, fontSize: 'var(--fs-small)' }}>
+                            Note saved.
+                          </span>
+                        )}
                       </div>
                     </div>
+                  </div>
 
-                    <div>
-                      <h3 style={{ fontSize: '1rem', marginBottom: 'var(--s-2)' }}>Status history</h3>
-                      <ul className="check-list">
-                        {current.history.map((h, i) => (
-                          <li key={i}>
-                            <span className={`status-chip ${STATUS_CLASS[h.status]}`}>{STATUS_LABEL[h.status]}</span>
-                            <span className="muted">{formatDate(h.at)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                  <div className="capability-group">
+                    <h3>Status history</h3>
+                    <ul className="capability-list capability-list--1">
+                      {current.history.map((h, i) => (
+                        <li key={i} style={{ justifyContent: 'space-between' }}>
+                          <span className={`status-chip ${STATUS_CLASS[h.status]}`}>{STATUS_LABEL[h.status]}</span>
+                          <span style={{ color: 'var(--muted-2)', fontSize: 'var(--fs-xxs)' }}>{formatDate(h.at)}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               )}

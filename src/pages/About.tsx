@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
-import { Breadcrumbs } from '../components/Breadcrumbs'
+import { PageHero } from '../components/PageHero'
+import { SectionHead } from '../components/SectionHead'
+import { CtaBand } from '../components/CtaBand'
 import { Reveal } from '../components/Reveal'
 import { company, mission, qualityAssurance, values, vision } from '../data/company'
 import aboutImg from '../assets/images/construction-workers.jpg'
@@ -14,52 +17,53 @@ export default function About() {
         description="Vision, mission and working values of the Nairobi design-build firm behind acoustics, interior fit-outs and joinery projects."
         path="/about"
       />
-      <div className="page-hero">
-        <div className="container">
-          <Breadcrumbs trail={[{ label: 'About' }]} />
-          <p className="eyebrow" style={{ marginTop: 'var(--s-5)' }}>
-            The company
-          </p>
-          <h1>A design-build firm measured by its rooms.</h1>
-          <p className="lead">
-            {company.name} has built from {company.address.area}, {company.address.city} since {company.founded}:
-            interior design and build, acoustics, joinery and construction, one accountable team.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'About' }]}
+        label="The company"
+        title="A design-build firm measured by its rooms."
+        lead={`${company.name} has built from ${company.address.area}, ${company.address.city} since ${company.founded}: interior design and build, acoustics, joinery and construction, one accountable team.`}
+        aside={[
+          { label: 'Founded', value: company.founded },
+          { label: 'Base', value: `${company.address.area}, ${company.address.city}` },
+          { label: 'Profile', value: <Link to="/company">Company profile (printable)</Link> },
+        ]}
+      />
 
       <section className="section">
-        <div className="container split">
-          <Reveal>
-            <div className="section-head" style={{ marginBottom: 'var(--s-5)' }}>
-              <h2>Vision &amp; mission</h2>
-            </div>
-            <p className="lead">{vision}</p>
-            <p>{mission}</p>
-            <p>
-              In practice that reads as cost control and critical path analysis on every project, a dedicated
-              project manager from visit to handover, and health-and-safety focus even where the building keeps
-              trading.
-            </p>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="split__media">
-              <img src={aboutImg} alt="Workers in high-visibility vests crossing a concrete slab under reinforcement" loading="lazy" />
-            </div>
-          </Reveal>
+        <div className="container">
+          <div className="split">
+            <Reveal>
+              <div className="split-body" style={{ maxWidth: 'none' }}>
+                <span className="mono-label">Vision &amp; mission</span>
+                <h2 style={{ margin: '14px 0 18px' }}>Stated on the company’s own record.</h2>
+                <p className="lead" style={{ marginBottom: 16 }}>{vision}</p>
+                <p style={{ color: 'var(--muted)', marginBottom: 14 }}>{mission}</p>
+                <p style={{ color: 'var(--muted)' }}>
+                  In practice that reads as cost control and critical path analysis on every project, a
+                  dedicated project manager from visit to handover, and health-and-safety focus even
+                  where the building keeps trading.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="split-media">
+                <img src={aboutImg} alt="Workers in high-visibility vests crossing a concrete slab under reinforcement" loading="lazy" />
+                <span className="media-tag">Works in live buildings</span>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      <section className="section section--alt">
+      <section className="section paper-2-band">
         <div className="container">
-          <div className="section-head">
-            <h2>Values we work to</h2>
-            <p className="lead">As stated on the company’s own record — the eight it lists.</p>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-3)' }}>
-            {values.map((v) => (
-              <span key={v} className="chip" style={{ fontSize: '0.95rem', padding: '10px 18px' }}>
-                {v}
+          <SectionHead label="Values" title="The eight the company lists">
+            <p>As stated on the company’s own record — no additions.</p>
+          </SectionHead>
+          <div className="chip-row">
+            {values.map((v, i) => (
+              <span key={v} className="chip" style={{ cursor: 'default' }}>
+                <span style={{ color: 'var(--signal-deep)' }}>{String(i + 1).padStart(2, '0')}</span> {v}
               </span>
             ))}
           </div>
@@ -67,43 +71,48 @@ export default function About() {
       </section>
 
       <section className="section">
-        <div className="container split split--media-first">
-          <Reveal>
-            <div className="section-head" style={{ marginBottom: 'var(--s-5)' }}>
-              <h2>Quality assurance</h2>
-            </div>
-            <ul className="check-list">
-              {qualityAssurance.map((q) => (
-                <li key={q.title}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M4 12.5 9.5 18 20 6.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span>
-                    <strong>{q.title}.</strong> {q.line}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p style={{ marginTop: 'var(--s-5)' }}>
-              The workshop side of the same discipline: joinery is cut, edged and finished in the company’s own
-              woodwork factory before it reaches site.
-            </p>
-            <div className="btn-row">
-              <Link className="btn btn--secondary" to="/company">
-                Company profile (printable)
-              </Link>
-              <Link className="btn btn--ghost" to="/how-we-work">
-                How we work
-              </Link>
-            </div>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="split__media">
-              <img src={workshopImg} alt="A cordless drill lying on a concrete floor beside offcuts" loading="lazy" />
-            </div>
-          </Reveal>
+        <div className="container">
+          <div className="split split--media-first">
+            <Reveal>
+              <div className="split-body" style={{ maxWidth: 'none' }}>
+                <span className="mono-label">Quality assurance</span>
+                <h2 style={{ margin: '14px 0 18px' }}>What keeps it on plan</h2>
+                <div className="capability-group">
+                  <ul className="capability-list capability-list--1">
+                    {qualityAssurance.map((q) => (
+                      <li key={q.title}>
+                        <strong>{q.title}</strong>&nbsp;— {q.line}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p style={{ marginTop: 20, color: 'var(--muted)' }}>
+                  The workshop side of the same discipline: joinery is cut, edged and finished in the
+                  company’s own woodwork factory before it reaches site.
+                </p>
+                <p style={{ marginTop: 20 }}>
+                  <Link to="/how-we-work" className="link-arrow">
+                    How we work
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="split-media">
+                <img src={workshopImg} alt="A cordless drill lying on a concrete floor beside offcuts" loading="lazy" />
+                <span className="media-tag">In-house workshop</span>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
+
+      <CtaBand
+        title="Meet the team before you commit."
+        copy="A site visit and a measured brief come before any costed plan. Call, write, or structure it in the brief builder."
+        primaryLabel="Discuss your project"
+      />
     </>
   )
 }

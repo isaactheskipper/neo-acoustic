@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
+import { PageHero } from '../components/PageHero'
 import { guideTopics, guideMatcher } from '../data/guide'
 
 export default function AcousticGuide() {
@@ -33,18 +34,17 @@ export default function AcousticGuide() {
         description="Understand the difference between soundproofing, reverberation control, acoustic treatment and speech intelligibility — and find what your space needs."
         path="/acoustic-guide"
       />
-      <div className="page-hero">
-        <div className="container">
-          <p className="eyebrow" style={{ marginTop: 'var(--s-2)' }}>
-            Acoustic guide
-          </p>
-          <h1>Which acoustic problem do you actually have?</h1>
-          <p className="lead">
-            Five plain explanations, and a two-question matcher. No decibel promises — the room gets measured
-            before anything is proposed.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Acoustic guide' }]}
+        label="Guide / 05 topics"
+        title="Which acoustic problem do you actually have?"
+        lead="Five plain explanations, and a two-question matcher. No decibel promises — the room gets measured before anything is proposed."
+        aside={[
+          { label: 'Topics', value: String(guideTopics.length).padStart(2, '0') },
+          { label: 'Matcher', value: 'Two questions' },
+          { label: 'Next step', value: <Link to="/brief">Site visit & test</Link> },
+        ]}
+      />
 
       <section className="section">
         <div className="container">
@@ -58,72 +58,74 @@ export default function AcousticGuide() {
 
           <div className="split">
             <div>
-              <h2 style={{ marginBottom: 'var(--s-3)' }}>{active.title}</h2>
-              <p className="lead" style={{ marginBottom: 'var(--s-5)' }}>
+              <span className="mono-label">Topic</span>
+              <h2 style={{ margin: '14px 0 16px' }}>{active.title}</h2>
+              <p className="lead" style={{ marginBottom: 'var(--spacing-6)' }}>
                 {active.plain}
               </p>
-              <p style={{ marginBottom: 'var(--s-5)' }}>
+              <p style={{ marginBottom: 'var(--spacing-6)', color: 'var(--muted)' }}>
                 <strong>What it does for you:</strong> {active.helps}
               </p>
-              <h3 style={{ fontSize: '1rem', marginBottom: 'var(--s-3)' }}>Signs you have this problem</h3>
-              <ul className="check-list" style={{ marginBottom: 'var(--s-5)' }}>
-                {active.signs.map((s) => (
-                  <li key={s}>
-                    <span>{s}</span>
-                  </li>
-                ))}
-              </ul>
-              <h3 style={{ fontSize: '1rem', marginBottom: 'var(--s-3)' }}>What fixes it</h3>
-              <ul className="check-list">
-                {active.fix.map((f) => (
-                  <li key={f}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M4 12.5 9.5 18 20 6.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="capability-group">
+                <h3>Signs you have this problem</h3>
+                <ul className="capability-list capability-list--1">
+                  {active.signs.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="capability-group">
+                <h3>What fixes it</h3>
+                <ul className="capability-list capability-list--1">
+                  {active.fix.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <div className="card">
               <div className="card__body">
-                <span className="card__tag">Two-question matcher</span>
+                <div className="card__meta">
+                  <span>Two-question matcher</span>
+                </div>
                 <h3>Point me at the right topic</h3>
                 {guideMatcher.map((q, qi) => (
-                  <fieldset key={q.question} style={{ marginBottom: 'var(--s-4)' }}>
-                    <legend className="field-label" style={{ marginBottom: 'var(--s-2)' }}>
+                  <fieldset key={q.question} style={{ marginBottom: 'var(--spacing-5)' }}>
+                    <legend className="field-label" style={{ marginBottom: 'var(--spacing-2)' }}>
                       {q.question}
                     </legend>
-                    <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
+                    <div className="chip-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                       {q.options.map((o) => (
-                        <label key={o.label} className="choice" style={{ padding: '10px 14px' }}>
-                          <input
-                            type="radio"
-                            name={`match-${qi}`}
-                            value={o.topic}
-                            checked={answers[qi] === o.topic}
-                            onChange={() => {
-                              setAnswers((a) => ({ ...a, [qi]: o.topic }))
-                              setTopic(o.topic)
-                            }}
-                          />
-                          <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{o.label}</span>
-                        </label>
+                        <button
+                          key={o.label}
+                          type="button"
+                          className={`chip${answers[qi] === o.topic ? ' is-active' : ''}`}
+                          aria-pressed={answers[qi] === o.topic}
+                          style={{ textTransform: 'none', fontFamily: 'var(--font-body)', fontSize: 'var(--fs-small)', justifyContent: 'flex-start' }}
+                          onClick={() => {
+                            setAnswers((a) => ({ ...a, [qi]: o.topic }))
+                            setTopic(o.topic)
+                          }}
+                        >
+                          {o.label}
+                        </button>
                       ))}
                     </div>
                   </fieldset>
                 ))}
                 {match && (
-                  <div className="form-status form-status--ok" role="status" style={{ marginBottom: 0 }}>
+                  <div className="qb-success" role="status" style={{ marginBottom: 'var(--spacing-4)' }}>
                     <strong>Likely starting point: {match.title}.</strong>
-                    <span>
-                      Read the topic above, then bring it to a site visit — the test decides, not the guess.
-                    </span>
+                    <p>
+                      Read the topic above, then bring it to a site visit — the test decides, not
+                      the guess.
+                    </p>
                   </div>
                 )}
-                <Link className="btn btn--primary" to={`/brief?service=${encodeURIComponent('Acoustic Solutions')}`}>
-                  Discuss an acoustic project <ArrowRight size={16} aria-hidden="true" />
+                <Link className="btn btn-signal btn-block" to={`/brief?service=${encodeURIComponent('Acoustic Solutions')}`}>
+                  Discuss an acoustic project
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
               </div>
             </div>

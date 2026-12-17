@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { Phone, MessageCircle, Mail, MapPin, Clock } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Phone, MessageCircle, Mail, MapPin, Clock, ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
-import { Breadcrumbs } from '../components/Breadcrumbs'
+import { PageHero } from '../components/PageHero'
+import { SectionHead } from '../components/SectionHead'
 import { company } from '../data/company'
 import { services } from '../data/services'
 import { store } from '../lib/enquiries'
@@ -90,129 +92,139 @@ export default function Contact() {
         path="/contact"
         jsonLd={localBusiness}
       />
-      <div className="page-hero">
+      <PageHero
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Contact' }]}
+        label="Contact"
+        title="Talk to the team that will visit."
+        lead="Call, message on WhatsApp or write. For a structured brief — services, space, budget range, timeline — the brief builder takes a few minutes and ends in a site-visit request."
+        aside={[
+          { label: 'Phone', value: <a href={company.phoneHref}>{company.phone}</a> },
+          { label: 'Hours', value: company.hours },
+          { label: 'Structured brief', value: <Link to="/brief">Project brief builder</Link> },
+        ]}
+      />
+
+      {/* ---------- Channels ---------- */}
+      <section className="section-sm">
         <div className="container">
-          <Breadcrumbs trail={[{ label: 'Contact' }]} />
-          <p className="eyebrow" style={{ marginTop: 'var(--s-5)' }}>
-            Contact
-          </p>
-          <h1>Talk to the team that will visit.</h1>
-          <p className="lead">
-            Call, message on WhatsApp or write. For a structured brief — service, space, budget range, timeline —
-            the brief builder takes a few minutes and ends in a site-visit request.
-          </p>
-        </div>
-      </div>
-
-      <section className="section">
-        <div className="container split">
-          <div>
-            <div className="section-head" style={{ marginBottom: 'var(--s-5)' }}>
-              <h2>Direct lines</h2>
-            </div>
-            <ul className="check-list" style={{ gap: 'var(--s-4)' }}>
-              <li>
-                <Phone size={18} aria-hidden="true" />
-                <span>
-                  <a href={company.phoneHref} style={{ fontWeight: 600 }}>
+          <div className="channel-grid">
+            <div className="channel-card">
+              <h2>Call the team</h2>
+              <p>Direct lines during working hours; call-backs arranged.</p>
+              <div className="channel-links">
+                <a href={company.phoneHref}>
+                  <Phone size={17} aria-hidden="true" />
+                  <span>
+                    <span className="chan-label">Primary</span>
                     {company.phone}
-                  </a>
-                  <br />
-                  <span className="muted">Call or request a call-back during working hours.</span>
-                </span>
-              </li>
-              <li>
-                <MessageCircle size={18} aria-hidden="true" />
-                <span>
-                  <a
-                    href={`https://wa.me/${company.whatsapp}?text=${encodeURIComponent('Hello Neo Acoustic — I would like to discuss a project.')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ fontWeight: 600 }}
-                  >
-                    WhatsApp us
-                  </a>
-                  <br />
-                  <span className="muted">Photos of the space help before the visit.</span>
-                </span>
-              </li>
-              <li>
-                <Mail size={18} aria-hidden="true" />
-                <span>
-                  <a href={`mailto:${company.email}`} style={{ fontWeight: 600 }}>
-                    {company.email}
-                  </a>
-                  <br />
-                  <span className="muted">Drawings, briefs and tenders by email.</span>
-                </span>
-              </li>
-              <li>
-                <MapPin size={18} aria-hidden="true" />
-                <span>
-                  <a
-                    href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(company.mapQuery)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ fontWeight: 600 }}
-                  >
-                    {company.address.street}, {company.address.area}
-                  </a>
-                  <br />
-                  <span className="muted">{company.address.city}, {company.address.country}.</span>
-                </span>
-              </li>
-              <li>
-                <Clock size={18} aria-hidden="true" />
-                <span>
-                  <strong>{company.hours}</strong>
-                  <br />
-                  <span className="muted">{company.hoursNote}.</span>
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <div className="section-head" style={{ marginBottom: 'var(--s-5)' }}>
-              <h2>Write to us</h2>
-              <p className="muted">
-                Demo mode: this form stores your message in this browser only. Nothing is sent to the company yet.
-              </p>
+                  </span>
+                </a>
+                <a
+                  href={`https://wa.me/${company.whatsapp}?text=${encodeURIComponent('Hello Neo Acoustic — I would like to discuss a project.')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle size={17} aria-hidden="true" />
+                  <span>
+                    <span className="chan-label">WhatsApp</span>
+                    Photos of the space help before the visit
+                  </span>
+                </a>
+              </div>
             </div>
-
-            {sent && (
-              <div className="form-status form-status--ok" role="status">
-                <strong>Saved in this browser as {sent.ref}.</strong>
+            <div className="channel-card">
+              <h2>Write to us</h2>
+              <p>Drawings, briefs and tenders by email.</p>
+              <div className="channel-links">
+                <a href={`mailto:${company.email}`}>
+                  <Mail size={17} aria-hidden="true" />
+                  <span>
+                    <span className="chan-label">Email</span>
+                    {company.email}
+                  </span>
+                </a>
+              </div>
+            </div>
+            <div className="channel-card">
+              <h2>Find us</h2>
+              <p>{company.address.street}, {company.address.area}. {company.address.city}, {company.address.country}.</p>
+              <div className="channel-links">
+                <a
+                  href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(company.mapQuery)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MapPin size={17} aria-hidden="true" />
+                  <span>
+                    <span className="chan-label">Workshop</span>
+                    {company.address.street}, {company.address.area}
+                  </span>
+                </a>
                 <span>
-                  In production this form posts to the company’s enquiry system; here it demonstrates the capture
-                  and the reference it would receive.
+                  <Clock size={17} aria-hidden="true" />
+                  <span>
+                    <span className="chan-label">Hours</span>
+                    {company.hours}
+                  </span>
                 </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Form ---------- */}
+      <section className="section">
+        <div className="container">
+          <SectionHead
+            label="Short enquiry"
+            title="Or leave the details here."
+            action={
+              <Link to="/brief" className="link-arrow">
+                Prefer a structured brief? Use the builder
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            }
+          >
+            <p>
+              Demo mode: this form stores your message in this browser only. Nothing is sent to the
+              company yet.
+            </p>
+          </SectionHead>
+
+          <div style={{ maxWidth: 860 }}>
+            {sent && (
+              <div className="qb-success" role="status" style={{ marginBottom: 28 }}>
+                <strong>Saved in this browser as {sent.ref}.</strong>
+                <p>
+                  In production this form posts to the company’s enquiry system; here it demonstrates
+                  the capture and the reference it would receive.
+                </p>
               </div>
             )}
             {failed && !sent && (
-              <div className="form-status form-status--err" role="alert">
-                <strong>The message could not be saved.</strong>
-                <span>Check the fields below and try again.</span>
+              <div className="qb-validation-summary" role="alert" style={{ marginBottom: 28 }}>
+                <strong>The message could not be saved.</strong> Check the fields below and try again.
               </div>
             )}
 
-            <form onSubmit={submit} noValidate>
-              <div className="form-grid">
-                <div className="field">
+            <form onSubmit={submit} noValidate className="qb-panel">
+              <div className="qb-fields">
+                <div className={`field qb-field${errors.name ? ' has-error' : ''}`}>
                   <label htmlFor="c-name">Name</label>
                   <input id="c-name" type="text" autoComplete="name" value={form.name} onChange={set('name')} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'c-name-err' : undefined} />
-                  {errors.name && <p className="field__error" id="c-name-err">{errors.name}</p>}
+                  {errors.name && <span className="field-error" id="c-name-err">{errors.name}</span>}
                 </div>
-                <div className="field">
+                <div className={`field qb-field${errors.email ? ' has-error' : ''}`}>
                   <label htmlFor="c-email">Email</label>
                   <input id="c-email" type="email" autoComplete="email" inputMode="email" value={form.email} onChange={set('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'c-email-err' : undefined} />
-                  {errors.email && <p className="field__error" id="c-email-err">{errors.email}</p>}
+                  {errors.email && <span className="field-error" id="c-email-err">{errors.email}</span>}
                 </div>
-                <div className="field">
+                <div className="field qb-field">
                   <label htmlFor="c-phone">Phone (optional)</label>
                   <input id="c-phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={set('phone')} />
                 </div>
-                <div className="field">
+                <div className="field qb-field">
                   <label htmlFor="c-service">Service</label>
                   <select id="c-service" value={form.service} onChange={set('service')}>
                     <option value="">Not sure yet</option>
@@ -223,19 +235,21 @@ export default function Contact() {
                     ))}
                   </select>
                 </div>
-                <div className="field field--full">
+                <div className={`field qb-field qb-field-wide${errors.message ? ' has-error' : ''}`}>
                   <label htmlFor="c-message">The space and what needs doing</label>
                   <textarea id="c-message" rows={5} value={form.message} onChange={set('message')} aria-invalid={!!errors.message} aria-describedby={errors.message ? 'c-message-err' : 'c-message-hint'} />
                   {errors.message ? (
-                    <p className="field__error" id="c-message-err">{errors.message}</p>
+                    <span className="field-error" id="c-message-err">{errors.message}</span>
                   ) : (
-                    <p className="field__hint" id="c-message-hint">Room type, location and the complaint or goal — a sentence or two is enough to start.</p>
+                    <span className="field-hint" id="c-message-hint">Room type, location and the complaint or goal — a sentence or two is enough to start.</span>
                   )}
                 </div>
               </div>
-              <div className="btn-row">
-                <button className="btn btn--primary" type="submit">
+              <div className="qb-actions">
+                <span />
+                <button className="btn btn-signal" type="submit">
                   Send enquiry
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 </button>
               </div>
             </form>
