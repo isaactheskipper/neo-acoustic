@@ -26,7 +26,7 @@ export default function Industries() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <div className="service-rows">
             {industries.map((ind, i) => {

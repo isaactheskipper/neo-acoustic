@@ -20,7 +20,7 @@ export default function ServiceDetail() {
   const faqs = SERVICE_FAQS[service.slug] ?? []
 
   return (
-    <>
+    <div className={`service-page service-page--${service.slug}`}>
       <Seo
         title={`${service.name} — Neo Acoustic & Interiors, Nairobi`}
         description={service.short}
@@ -33,15 +33,38 @@ export default function ServiceDetail() {
         label={`Service / ${String(index + 1).padStart(2, '0')}`}
         title={service.name}
         lead={service.intro}
-        aside={[
-          { label: 'Capability groups', value: String(service.capabilities.length).padStart(2, '0') },
-          {
-            label: 'Verified reference',
-            value: project ? <Link to={`/projects/${project.slug}`}>{project.name}</Link> : 'See projects',
-          },
-          { label: 'Discuss', value: <Link to={`/brief?service=${encodeURIComponent(service.name)}`}>Project brief</Link> },
-        ]}
+        media={{
+          src: service.image,
+          alt: service.imageAlt,
+          caption: `Illustrative imagery — ${service.name}`,
+        }}
       />
+
+      {/* ---------- Editorial statement band ---------- */}
+      <section className="container">
+        <div className="service-statement">
+          <p className="editorial editorial--statement statement">{service.tagline}</p>
+          <div className="statement-note">
+            <p>
+              {service.capabilities.length} capability groups, one accountable team, and a verified
+              reference project where the company publishes one.
+            </p>
+            {service.slug === 'joinery' && (
+              <div className="material-strip" aria-label="Elements from the workshop">
+                {service.capabilities[0].items.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </div>
+            )}
+            <p style={{ marginTop: service.slug === 'joinery' ? 18 : 0 }}>
+              <Link to={`/brief?service=${encodeURIComponent(service.name)}`} className="link-arrow">
+                Discuss this service
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* ---------- What the line covers ---------- */}
       <section className="section">
@@ -143,11 +166,11 @@ export default function ServiceDetail() {
 
       <CtaBand
         label={`Start / ${service.name}`}
-        title="Bring us the room, the space or the drawing."
+        title={<>Bring us the room, the space or the drawing.</>}
         copy="The brief builder takes a few guided steps; the site visit and sound test fix the rest. You approve a costed plan before anything is bought or built."
         primaryLabel="Discuss this service"
         primaryTo={`/brief?service=${encodeURIComponent(service.name)}`}
       />
-    </>
+    </div>
   )
 }

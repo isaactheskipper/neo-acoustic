@@ -8,6 +8,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
 import './styles/forms.css'
+import './styles/editorial.css'
 import './styles/print.css'
 
 import App from './App'

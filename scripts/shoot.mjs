@@ -16,8 +16,12 @@ const WIDTHS = [
 ]
 const PAGES = [
   ['home', '/'],
+  ['services', '/services'],
   ['service-acoustics', '/services/acoustics'],
+  ['service-joinery', '/services/joinery'],
   ['project-amref', '/projects/amref-hq'],
+  ['industries', '/industries'],
+  ['how-we-work', '/how-we-work'],
   ['brief', '/brief'],
   ['studio', '/studio'],
   ['contact', '/contact'],

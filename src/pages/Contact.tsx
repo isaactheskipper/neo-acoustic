@@ -174,7 +174,7 @@ export default function Contact() {
       </section>
 
       {/* ---------- Form ---------- */}
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <SectionHead
             label="Short enquiry"
@@ -249,7 +249,9 @@ export default function Contact() {
                 <span />
                 <button className="btn btn-signal" type="submit">
                   Send enquiry
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="btn-icon">
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </span>
                 </button>
               </div>
             </form>

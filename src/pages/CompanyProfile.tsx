@@ -23,7 +23,10 @@ export default function CompanyProfile() {
           <p className="lead" style={{ marginTop: 16 }}>{company.summary}</p>
           <div className="cta-actions no-print" style={{ marginTop: 'var(--spacing-6)' }}>
             <button type="button" className="btn btn-signal" onClick={() => window.print()}>
-              <Printer size={16} aria-hidden="true" /> Print / save as PDF
+              <span className="btn-icon">
+                <Printer size={16} aria-hidden="true" />
+              </span>
+              Print / save as PDF
             </button>
           </div>
         </div>

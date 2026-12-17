@@ -29,14 +29,17 @@ export default function About() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <div className="split">
             <Reveal>
               <div className="split-body" style={{ maxWidth: 'none' }}>
                 <span className="mono-label">Vision &amp; mission</span>
                 <h2 style={{ margin: '14px 0 18px' }}>Stated on the company’s own record.</h2>
-                <p className="lead" style={{ marginBottom: 16 }}>{vision}</p>
+                <figure className="pull-quote" style={{ margin: '0 0 24px', paddingTop: 18, paddingBottom: 22 }}>
+                  <blockquote>{vision}</blockquote>
+                  <footer>Vision — as published by the company</footer>
+                </figure>
                 <p style={{ color: 'var(--muted)', marginBottom: 14 }}>{mission}</p>
                 <p style={{ color: 'var(--muted)' }}>
                   In practice that reads as cost control and critical path analysis on every project, a
@@ -55,7 +58,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section paper-2-band">
+      <section className="section paper-2-band texture-stone">
         <div className="container">
           <SectionHead label="Values" title="The eight the company lists">
             <p>As stated on the company’s own record — no additions.</p>
@@ -70,7 +73,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <div className="split split--media-first">
             <Reveal>

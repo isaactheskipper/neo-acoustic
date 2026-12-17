@@ -459,10 +459,15 @@ export default function BriefBuilder() {
               <div className="qb-success-actions" style={{ width: '100%' }}>
                 <Link className="btn btn-signal" to="/studio">
                   Open the demo workspace
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="btn-icon">
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </span>
                 </Link>
                 <a className="btn btn-outline" href={`https://wa.me/${company.whatsapp}`}>
                   Send it on WhatsApp now
+                  <span className="btn-icon">
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </span>
                 </a>
               </div>
             </div>
@@ -907,7 +912,9 @@ export default function BriefBuilder() {
                           </div>
                           <button type="button" className="btn btn-signal btn-block" onClick={submit}>
                             Save brief &amp; get reference
-                            <ArrowUpRight size={16} aria-hidden="true" />
+                            <span className="btn-icon">
+                              <ArrowUpRight size={16} aria-hidden="true" />
+                            </span>
                           </button>
                         </div>
                       </div>
@@ -916,7 +923,9 @@ export default function BriefBuilder() {
                     <div className="qb-actions">
                       {step > 0 ? (
                         <button type="button" className="btn btn-outline" onClick={back}>
-                          <ArrowLeft size={16} aria-hidden="true" />
+                          <span className="btn-icon">
+                            <ArrowLeft size={16} aria-hidden="true" />
+                          </span>
                           Back
                         </button>
                       ) : (
@@ -925,7 +934,9 @@ export default function BriefBuilder() {
                       {step < STEPS.length - 1 && (
                         <button type="button" className="btn btn-signal" onClick={next}>
                           Continue
-                          <ArrowRight size={16} aria-hidden="true" />
+                          <span className="btn-icon">
+                            <ArrowRight size={16} aria-hidden="true" />
+                          </span>
                         </button>
                       )}
                     </div>

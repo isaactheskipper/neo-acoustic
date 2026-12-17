@@ -1,12 +1,73 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Search, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Search, X } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { PageHero } from '../components/PageHero'
 import { CtaBand } from '../components/CtaBand'
 import { projects } from '../data/projects'
 
 const CATEGORIES = ['All', ...Array.from(new Set(projects.map((p) => p.category)))]
+
+/* ---------- Accessible custom category dropdown ---------- */
+function CategoryDropdown({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (next: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="category-dropdown" role="none">
+      <button
+        type="button"
+        className={`category-dropdown-trigger${open ? ' is-open' : ''}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Filter projects by category"
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOpen(false)
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            setOpen((o) => !o)
+          }
+        }}
+      >
+        <span className="category-dropdown-value">{value}</span>
+        <span className="category-dropdown-chevron">
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
+      </button>
+      <div
+        role="listbox"
+        aria-label="Project categories"
+        className={`category-dropdown-list${open ? ' is-open' : ''}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOpen(false)
+        }}
+      >
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="option"
+            aria-selected={value === c}
+            className={`category-dropdown-option${value === c ? ' is-selected' : ''}`}
+            onClick={() => {
+              onChange(c)
+              setOpen(false)
+            }}
+          >
+            {c}
+            {value === c && <span className="category-dropdown-check">&#x2713;</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function Projects() {
   const [category, setCategory] = useState('All')
@@ -43,23 +104,11 @@ export default function Projects() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
-          <div className="catalog-toolbar" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--spacing-8)' }}>
-            <div className="chip-row" role="group" aria-label="Filter by category">
-              {CATEGORIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={`chip${category === c ? ' is-active' : ''}`}
-                  aria-pressed={category === c}
-                  onClick={() => setCategory(c)}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-            <div className="search-field" style={{ minWidth: 260, flex: '0 1 340px' }}>
+          <div className="catalog-toolbar">
+            <CategoryDropdown value={category} onChange={setCategory} />
+            <div className="search-field" style={{ width: 340, minWidth: 260 }}>
               <Search size={17} aria-hidden="true" />
               <input
                 type="search"
@@ -90,7 +139,7 @@ export default function Projects() {
               </p>
             </div>
           ) : (
-            <div className="card-grid card-grid--2">
+            <div className="journal-grid">
               {visible.map((p, i) => (
                 <Link key={p.slug} className="card" to={`/projects/${p.slug}`}>
                   <div className="card__media">

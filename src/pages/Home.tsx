@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Phone } from 'lucide-react'
+import { ArrowUpRight, Phone } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { SectionHead } from '../components/SectionHead'
 import { Reveal } from '../components/Reveal'
@@ -10,13 +10,13 @@ import { projects } from '../data/projects'
 import { industries } from '../data/industries'
 import { articles } from '../data/articles'
 import { projectBySlug } from '../data/projects'
-import heroImg from '../assets/images/hero-luxury-living-room.jpg'
+import heroImg from '../assets/images/office-interior.jpg'
 import introImg from '../assets/images/architecture-blueprint.jpg'
+import introSecondary from '../assets/images/interior-wood-accents.jpg'
 import officeLounge from '../assets/images/office-lounge.jpg'
 import churchInterior from '../assets/images/church-interior.jpg'
 import classroomLearning from '../assets/images/classroom-learning.jpg'
 import hotelExterior from '../assets/images/hotel-exterior.jpg'
-import interiorWoodAccents from '../assets/images/interior-wood-accents.jpg'
 
 const localBusiness = {
   '@context': 'https://schema.org',
@@ -63,7 +63,7 @@ const INDUSTRY_VISUALS: Record<string, { src: string; alt: string; caption: stri
     note: 'Hotels and guest houses where room quality is the product',
   },
   'private-residential': {
-    src: interiorWoodAccents,
+    src: introSecondary,
     alt: 'A warm interior with wooden wall panelling and soft lighting',
     caption: 'private & residential',
     note: 'Homes: interiors, joinery, floors and acoustic comfort',
@@ -84,11 +84,19 @@ export default function Home() {
         jsonLd={localBusiness}
       />
 
-      {/* ---------- Hero ---------- */}
+      {/* ---------- Hero: immersive architectural plate ---------- */}
       <section className="hero">
         <div className="hero-media" aria-hidden="true">
           <img src={heroImg} alt="" fetchPriority="high" />
         </div>
+
+        <span className="hero-image-note">
+          Illustrative architectural interior — the company publishes no project photography.
+        </span>
+
+        <span className="hero-caption vertical-caption" aria-hidden="true">
+          Nairobi — building since {company.founded}
+        </span>
 
         <div className="hero-inner">
           <div className="hero-eyebrow">
@@ -96,69 +104,183 @@ export default function Home() {
               <span className="dot" aria-hidden="true" />
               Neo Acoustic &amp; Interiors / Nairobi
             </span>
-            <span>Building since {company.founded}</span>
           </div>
 
-          <h1>Acoustics, interiors and joinery — designed, built and tuned by one team.</h1>
+          <h1 className="editorial">
+            Interiors, acoustics &amp; joinery.
+          </h1>
 
           <div className="hero-bottom">
             <p className="hero-lede">
-              {company.summary} Sound is tested before and after, joinery is cut in our own
-              workshop, and the building keeps working while we fit it out.
+              Interior design, acoustic solutions and bespoke joinery, thoughtfully delivered by
+              one Nairobi-based team.
             </p>
             <div className="hero-actions">
               <Link to="/projects" className="btn btn-signal">
                 Explore our work
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-              <Link to="/brief" className="btn btn-ghost-light">
-                Discuss your project
-                <ArrowRight size={16} aria-hidden="true" />
+                <span className="btn-icon">
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </span>
               </Link>
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="hero-rail">
-          <div className="hero-stat">
-            <b>2009</b>
-            <span>Building in Nairobi since</span>
+      {/* ---------- Overlapping editorial statement ---------- */}
+      <div className="hero-overlap">
+        <div className="hero-overlap-card texture-stone">
+          <div>
+            <span className="mono-label">The studio</span>
+            <p className="editorial editorial--statement statement" style={{ marginTop: 16 }}>
+              Rooms shaped by light, material and <em>measured sound</em> — from first drawing to
+              final test.
+            </p>
           </div>
-          <div className="hero-stat">
-            <b>04</b>
-            <span>Principal service lines</span>
+          <div className="hero-overlap-meta">
+            <div>
+              <span>Founded</span>
+              <span>{company.founded}</span>
+            </div>
+            <div>
+              <span>Base</span>
+              <span>{company.address.area}, {company.address.city}</span>
+            </div>
+            <div>
+              <span>Service lines</span>
+              <span>04 — one accountable team</span>
+            </div>
+            <div>
+              <span>Verification</span>
+              <span>Sound tested before &amp; after</span>
+            </div>
           </div>
-          <div className="hero-stat">
-            <b>In-house</b>
-            <span>Joinery workshop</span>
-          </div>
-          <div className="hero-stat">
-            <b>±</b>
-            <span>Sound tested before &amp; after</span>
+        </div>
+      </div>
+
+      {/* ---------- Services: image-led editorial rows ---------- */}
+      <section className="section texture-stone">
+        <div className="container">
+          <SectionHead
+            index="01"
+            label="04 service lines"
+            title="Four principal lines, one accountable team."
+            action={
+              <Link to="/services" className="link-arrow">
+                Explore services
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            }
+          >
+            <p>
+              Each line carries its own capabilities and its own verified references — follow any
+              of them to the detail.
+            </p>
+          </SectionHead>
+
+          <div className="service-rows">
+            {services.map((service, index) => (
+              <div key={service.slug} className="service-row service-row--media">
+                <Link
+                  to={`/services/${service.slug}`}
+                  className="service-row-mobile-link"
+                  aria-label={`View ${service.name}`}
+                />
+                <span className="service-row-index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <Reveal className="service-row-media" delay={index * 0.05}>
+                  <img src={service.image} alt={service.imageAlt} loading="lazy" />
+                </Reveal>
+                <div>
+                  <h3>
+                    <Link to={`/services/${service.slug}`} className="service-row-title">
+                      {service.name}
+                    </Link>
+                  </h3>
+                  <p>{service.short}</p>
+                  <span className="service-row-material">{service.material}</span>
+                </div>
+                <div className="service-caps">
+                  {service.capabilities.flatMap((group) => group.items).slice(0, 3).map((cap) => (
+                    <span key={cap}>{cap}</span>
+                  ))}
+                </div>
+                <span className="service-row-arrow">
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ---------- Company split ---------- */}
+      {/* ---------- Selected projects: the journal composition ---------- */}
       <section className="section paper-2-band">
         <div className="container">
-          <div className="split">
+          <SectionHead
+            index="02"
+            label="Verified references"
+            title="Offices, a church, a school and a hotel."
+            action={
+              <Link to="/projects" className="link-arrow">
+                View all projects
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            }
+          >
+            <p>
+              The projects the company publishes, with the scope exactly as it states it. Case
+              studies name what was delivered — nothing more.
+            </p>
+          </SectionHead>
+
+          <div className="journal-grid">
+            {projects.map((p, i) => (
+              <Reveal key={p.slug} delay={i * 0.06} as="article">
+                <Link className={`card${i === 0 ? ' card--feature' : ''}`} to={`/projects/${p.slug}`}>
+                  <div className="card__media">
+                    <span className="card-index">{String(i + 1).padStart(2, '0')}</span>
+                    <img src={p.gallery[0].src} alt={p.gallery[0].alt} loading="lazy" />
+                  </div>
+                  <div className="card__body">
+                    <div className="card__meta">
+                      <span>{p.category}</span>
+                      <span>{p.location}</span>
+                    </div>
+                    <h3>{p.name}</h3>
+                    <p>{p.services.join(' · ')}</p>
+                    <div className="card__foot">
+                      <span>Read the case</span>
+                      <ArrowUpRight size={16} aria-hidden="true" className="card__link-arrow" />
+                    </div>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+          <p className="mono" style={{ marginTop: 'var(--spacing-5)', color: 'var(--muted-2)' }}>
+            Project imagery is illustrative: the company publishes no project photography.
+          </p>
+        </div>
+      </section>
+
+      {/* ---------- Company introduction: expressive editorial split ---------- */}
+      <section className="section">
+        <div className="container">
+          <div className="intro-editorial">
             <Reveal>
-              <div className="split-media">
-                <img src={introImg} alt="A designer marking up drawings at a workbench" loading="lazy" />
-                <span className="media-tag">Design to handover</span>
-              </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div className="split-body">
+              <div>
                 <span className="mono-label">The company</span>
-                <h2>One contract from the first drawing to the last panel.</h2>
-                <p>
+                <h2 className="editorial editorial--statement statement">
+                  One contract from the first drawing to the last panel.
+                </h2>
+                <p style={{ color: 'var(--muted)', maxWidth: '52ch', marginBottom: 14 }}>
                   Neo Acoustic and Interiors Ltd has worked from Nairobi since {company.founded}:
                   interior design and build, room acoustics and soundproofing, custom joinery and
                   construction under one roof.
                 </p>
-                <p>
+                <p style={{ color: 'var(--muted)', maxWidth: '52ch' }}>
                   The people specifying the work, cutting the joinery and installing the acoustic
                   treatment answer to the same company — and to the same site manager. When a room
                   stops sounding right, there is no argument about whose scope it is in.
@@ -189,113 +311,27 @@ export default function Home() {
                 </p>
               </div>
             </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Services ---------- */}
-      <section className="section">
-        <div className="container">
-          <SectionHead
-            label="04 service lines"
-            title="Four principal lines, one accountable team."
-            action={
-              <Link to="/services" className="link-arrow">
-                Explore services
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            }
-          >
-            <p>
-              Each line carries its own capabilities and its own verified references — follow any
-              of them to the detail.
-            </p>
-          </SectionHead>
-
-          <div className="service-rows">
-            {services.map((service, index) => (
-              <div key={service.slug} className="service-row">
-                <Link
-                  to={`/services/${service.slug}`}
-                  className="service-row-mobile-link"
-                  aria-label={`View ${service.name}`}
-                />
-                <span className="service-row-index">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3>
-                    <Link to={`/services/${service.slug}`} className="service-row-title">
-                      {service.name}
-                    </Link>
-                  </h3>
-                  <p>{service.short}</p>
-                </div>
-                <div className="service-caps">
-                  {service.capabilities.flatMap((group) => group.items).slice(0, 3).map((cap) => (
-                    <span key={cap}>{cap}</span>
-                  ))}
-                </div>
-                <span className="service-row-arrow">
-                  <ArrowUpRight size={18} aria-hidden="true" />
+            <Reveal delay={0.08}>
+              <div className="intro-media">
+                <span className="vertical-caption" aria-hidden="true">
+                  Design to handover
                 </span>
+                <div className="frame">
+                  <img src={introImg} alt="A designer marking up drawings at a workbench" loading="lazy" />
+                </div>
+                <div className="frame-secondary" aria-hidden="true">
+                  <img src={introSecondary} alt="" loading="lazy" />
+                </div>
               </div>
-            ))}
+            </Reveal>
           </div>
-        </div>
-      </section>
-
-      {/* ---------- Selected projects ---------- */}
-      <section className="section paper-2-band">
-        <div className="container">
-          <SectionHead
-            label="Verified references"
-            title="Offices, a church, a school and a hotel."
-            action={
-              <Link to="/projects" className="link-arrow">
-                View all projects
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            }
-          >
-            <p>
-              The projects the company publishes, with the scope exactly as it states it. Case
-              studies name what was delivered — nothing more.
-            </p>
-          </SectionHead>
-
-          <div className="card-grid card-grid--2">
-            {projects.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 0.06} as="article">
-                <Link className="card" to={`/projects/${p.slug}`}>
-                  <div className="card__media">
-                    <span className="card-index">{String(i + 1).padStart(2, '0')}</span>
-                    <img src={p.gallery[0].src} alt={p.gallery[0].alt} loading="lazy" />
-                  </div>
-                  <div className="card__body">
-                    <div className="card__meta">
-                      <span>{p.category}</span>
-                      <span>{p.location}</span>
-                    </div>
-                    <h3>{p.name}</h3>
-                    <p>{p.services.join(' · ')}</p>
-                    <div className="card__foot">
-                      <span>Read the case</span>
-                      <ArrowUpRight size={16} aria-hidden="true" className="card__link-arrow" />
-                    </div>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-          <p className="mono" style={{ marginTop: 'var(--spacing-5)', color: 'var(--muted-2)' }}>
-            Project imagery is illustrative: the company publishes no project photography.
-          </p>
         </div>
       </section>
 
       {/* ---------- Industries (dark band) ---------- */}
-      <section className="industries-band">
+      <section className="industries-band texture-dark">
         <div className="container">
-          <SectionHead label="Industries served" title="Rooms with different jobs to do.">
+          <SectionHead index="03" label="Industries served" title="Rooms with different jobs to do.">
             <p>
               From head offices that stay open during fit-out to sanctuaries where speech shapes
               the room — each sector draws on a different part of the work.
@@ -350,39 +386,23 @@ export default function Home() {
       </section>
 
       {/* ---------- Why Neo (verified differentiators) ---------- */}
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
-          <SectionHead label="Why Neo" title="What you can verify, before you commit.">
+          <SectionHead index="04" label="Why Neo" title="What you can verify, before you commit.">
             <p>
               No awards wall, no invented statistics. These are capabilities and working practices
               stated on the company’s own record.
             </p>
           </SectionHead>
 
-          <div
-            className="value-grid"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              gap: 0,
-              borderTop: '1px solid var(--line-strong)',
-              borderLeft: '1px solid var(--line)',
-            }}
-          >
+          <div className="value-grid value-grid--editorial">
             {differentiators.map((d, i) => (
-              <div
-                key={d.title}
-                style={{
-                  padding: 'clamp(20px, 3vw, 32px)',
-                  borderRight: '1px solid var(--line)',
-                  borderBottom: '1px solid var(--line)',
-                }}
-              >
-                <span className="mono" style={{ color: 'var(--signal-deep)', display: 'block', marginBottom: 12 }}>
+              <div key={d.title} className="value-cell">
+                <span className="value-num" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <h3 style={{ fontSize: '1.1rem', marginBottom: 8 }}>{d.title}</h3>
-                <p style={{ fontSize: '0.86rem', lineHeight: 1.58, color: 'var(--muted)' }}>{d.line}</p>
+                <h3>{d.title}</h3>
+                <p>{d.line}</p>
               </div>
             ))}
           </div>
@@ -419,11 +439,13 @@ export default function Home() {
       </section>
 
       {/* ---------- CTA band ---------- */}
-      <section className="cta-band">
+      <section className="cta-band texture-dark">
         <div className="container cta-inner">
           <div>
             <span className="mono-label">Next step</span>
-            <h2 style={{ marginTop: 18 }}>Begin with a site visit and a measured brief.</h2>
+            <h2 style={{ marginTop: 18 }}>
+              Begin with a site visit and a <em>measured brief</em>.
+            </h2>
           </div>
           <div className="cta-side">
             <p>
@@ -433,10 +455,14 @@ export default function Home() {
             <div className="cta-actions">
               <Link to="/brief" className="btn btn-signal">
                 Discuss your project
-                <ArrowUpRight size={16} aria-hidden="true" />
+                <span className="btn-icon">
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
               </Link>
               <a href={company.phoneHref} className="btn btn-ghost-light">
-                <Phone size={15} aria-hidden="true" />
+                <span className="btn-icon">
+                  <Phone size={15} aria-hidden="true" />
+                </span>
                 {company.phone}
               </a>
             </div>
@@ -465,7 +491,7 @@ export default function Home() {
           <div className="card-grid">
             {articles.map((a, i) => (
               <Reveal key={a.slug} delay={i * 0.06} as="article">
-                <Link className="card" to={`/insights/${a.slug}`}>
+                <Link className="card card--serif" to={`/insights/${a.slug}`}>
                   <div className="card__body">
                     <div className="card__meta">
                       <span>{a.topic}</span>

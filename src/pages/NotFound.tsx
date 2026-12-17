@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
 
 export default function NotFound() {
@@ -18,9 +19,15 @@ export default function NotFound() {
             <div className="cta-actions">
               <Link className="btn btn-signal" to="/">
                 Back to home
+                <span className="btn-icon">
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
               </Link>
               <Link className="btn btn-outline" to="/contact">
                 Contact us
+                <span className="btn-icon">
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
               </Link>
             </div>
           </div>

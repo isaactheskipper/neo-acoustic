@@ -196,7 +196,9 @@ export function Header() {
           <div className="header-actions">
             <Link to="/brief" className="btn btn-signal header-cta">
               Discuss your project
-              <ArrowUpRight size={16} aria-hidden="true" />
+              <span className="btn-icon">
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
             </Link>
             <button
               className="menu-toggle"

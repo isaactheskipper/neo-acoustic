@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
+import { LoadingScreen } from './components/LoadingScreen'
 
 /* Route-level code splitting keeps the first screen light; every route is also a
    real URL that survives refresh (BrowserRouter + the dev/preview server fallback). */
@@ -68,6 +69,7 @@ function RouteEffects() {
 export default function App() {
   return (
     <>
+      <LoadingScreen />
       <a className="skip-link" href="#main">
         Skip to content
       </a>

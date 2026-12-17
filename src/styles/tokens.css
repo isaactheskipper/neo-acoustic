@@ -3,6 +3,9 @@
    Token architecture transferred from the Kens Metal reference
    (kens-metal-concept/src/styles/tokens.css); palette keeps Neo's warm
    architectural identity: graphite ink, ivory paper, bronze signal.
+   Wave 3 adds the premium editorial layer: Cormorant Garamond for
+   expressive statements, and supporting material tones (espresso,
+   champagne, limestone, warm grey, walnut) drawn from the same family.
    ========================================================================== */
 
 :root {
@@ -18,6 +21,15 @@
   --paper-3: #e0d8c6;
   --concrete: #cfc7b2;
   --concrete-2: #b3ab97;
+
+  /* Supporting material tones — extensions of the warm identity, used as
+     secondary surfaces, never as new brand colours. */
+  --espresso: #262019;        /* deep espresso — dramatic sections, CTA band */
+  --espresso-2: #322a20;      /* lifted espresso for layered dark surfaces */
+  --walnut: #3e2f20;          /* dark walnut — joinery accent surfaces */
+  --champagne: #cbb493;       /* muted champagne — hairlines, on-dark accents */
+  --limestone: #e9e2d3;       /* natural limestone — soft alternate surface */
+  --warm-grey: #8f887a;       /* warm grey — quiet metadata on light grounds */
 
   /* Bronze carries the accent role Kens gives its signal colour:
      nav underlines, active states, mono-labels, selection rings. */
@@ -41,10 +53,15 @@
   --danger: #a03b2e;
   --danger-soft: #f3e2de;
 
-  /* ---------- Type: same pairing verified from Kens Metal source ---------- */
+  /* ---------- Type ----------
+     General Sans  — navigation, buttons, functional headings, labels
+     Instrument Sans — body, forms, technical information
+     Cormorant Garamond — editorial statements, hero phrases, pull quotes.
+     The serif is used selectively; sans remains the working voice. */
   --font-display: 'General Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
 
   /* Fluid scale — identical to the reference, tuned for an interiors voice */
   --fs-xxs: clamp(0.7rem, 0.67rem + 0.15vw, 0.78rem);
@@ -113,6 +130,15 @@
   --dur-fast: 0.16s;
   --dur: 0.28s;
   --dur-slow: 0.6s;
+
+  /* ---------- Signature button (pill, bronze) ---------- */
+  --btn-sig-bg: #967653;          /* warm bronze */
+  --btn-sig-fg: #F4F0E8;          /* ivory */
+  --btn-sig-hover-bg: #D5C5AA;    /* warm stone */
+  --btn-sig-hover-fg: #252522;    /* charcoal */
+  --btn-icon-size: 36px;          /* circular icon container */
+  --dur-btn: 0.4s;                /* smooth button transition */
+  --radius-pill: 9999px;          /* pill silhouette */
 
   /* ---------- Layers ---------- */
   --z-header: 100;

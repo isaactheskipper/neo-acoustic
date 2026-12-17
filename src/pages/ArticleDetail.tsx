@@ -45,12 +45,12 @@ export default function ArticleDetail() {
         </div>
       </section>
 
-      <section className="section paper-2-band">
+      <section className="section paper-2-band texture-stone">
         <div className="container">
           <SectionHead label="Keep reading" title="More plain explanations" />
           <div className="card-grid card-grid--2">
             {others.map((a) => (
-              <Link key={a.slug} className="card" to={`/insights/${a.slug}`}>
+              <Link key={a.slug} className="card card--serif" to={`/insights/${a.slug}`}>
                 <div className="card__body">
                   <div className="card__meta">
                     <span>{a.topic}</span>

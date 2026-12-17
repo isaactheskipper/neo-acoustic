@@ -24,12 +24,12 @@ export default function Insights() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <div className="card-grid">
             {articles.map((a, i) => (
               <Reveal key={a.slug} delay={i * 0.06} as="article">
-                <Link className="card" to={`/insights/${a.slug}`}>
+                <Link className="card card--serif" to={`/insights/${a.slug}`}>
                   <div className="card__body">
                     <div className="card__meta">
                       <span>{a.topic}</span>

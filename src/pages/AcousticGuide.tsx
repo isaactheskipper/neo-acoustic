@@ -46,7 +46,7 @@ export default function AcousticGuide() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <div className="guide-nav" role="group" aria-label="Guide topics">
             {guideTopics.map((t) => (
@@ -125,7 +125,9 @@ export default function AcousticGuide() {
                 )}
                 <Link className="btn btn-signal btn-block" to={`/brief?service=${encodeURIComponent('Acoustic Solutions')}`}>
                   Discuss an acoustic project
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="btn-icon">
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </span>
                 </Link>
               </div>
             </div>

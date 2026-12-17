@@ -25,17 +25,20 @@ export default function ServicesOverview() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <div className="service-rows">
             {services.map((service, index) => (
-              <div key={service.slug} className="service-row">
+              <div key={service.slug} className="service-row service-row--media">
                 <Link
                   to={`/services/${service.slug}`}
                   className="service-row-mobile-link"
                   aria-label={`View ${service.name}`}
                 />
-                <span className="service-row-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="service-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div className="service-row-media">
+                  <img src={service.image} alt={service.imageAlt} loading="lazy" />
+                </div>
                 <div>
                   <h3>
                     <Link to={`/services/${service.slug}`} className="service-row-title">
@@ -43,6 +46,7 @@ export default function ServicesOverview() {
                     </Link>
                   </h3>
                   <p>{service.short}</p>
+                  <span className="service-row-material">{service.material}</span>
                 </div>
                 <div className="service-caps">
                   {service.capabilities.flatMap((group) => group.items).slice(0, 3).map((cap) => (

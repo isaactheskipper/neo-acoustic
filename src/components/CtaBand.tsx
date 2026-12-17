@@ -1,12 +1,14 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Phone } from 'lucide-react'
 import { company } from '../data/company'
 
 /* Dark CTA band transferred from the Kens Metal reference: oversized heading,
-   side copy and two actions (primary route + phone). */
+   side copy and two actions (primary route + phone). The editorial wave sets
+   the heading in Cormorant Garamond on an espresso ground (see editorial.css). */
 type CtaBandProps = {
   label?: string
-  title?: string
+  title?: ReactNode
   copy?: string
   primaryLabel?: string
   primaryTo?: string
@@ -31,10 +33,14 @@ export function CtaBand({
           <div className="cta-actions">
             <Link to={primaryTo} className="btn btn-signal">
               {primaryLabel}
-              <ArrowUpRight size={16} aria-hidden="true" />
+              <span className="btn-icon">
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
             </Link>
             <a href={company.phoneHref} className="btn btn-ghost-light">
-              <Phone size={15} aria-hidden="true" />
+              <span className="btn-icon">
+                <Phone size={15} aria-hidden="true" />
+              </span>
               {company.phone}
             </a>
           </div>

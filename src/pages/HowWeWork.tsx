@@ -26,7 +26,7 @@ export default function HowWeWork() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <ol className="steps">
             {process.map((s) => (
@@ -39,7 +39,7 @@ export default function HowWeWork() {
         </div>
       </section>
 
-      <section className="section paper-2-band">
+      <section className="section paper-2-band texture-stone">
         <div className="container">
           <div className="split">
             <Reveal>

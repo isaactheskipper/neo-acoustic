@@ -47,7 +47,10 @@ export default function ProjectDetail() {
               <div className="split-body" style={{ maxWidth: 'none' }}>
                 <span className="mono-label">The brief</span>
                 <h2 style={{ marginBottom: 16 }}>As published</h2>
-                <p className="lead" style={{ marginBottom: 20 }}>{project.description}</p>
+                <figure className="pull-quote" style={{ margin: '0 0 26px', paddingTop: 18, paddingBottom: 20 }}>
+                  <blockquote>{project.description}</blockquote>
+                  <figcaption className="sr-only">Project scope as published by the company</figcaption>
+                </figure>
                 <div className="capability-group">
                   <h3>Scope delivered</h3>
                   <ul className="capability-list capability-list--1">
@@ -71,7 +74,7 @@ export default function ProjectDetail() {
         </div>
       </section>
 
-      <section className="section paper-2-band">
+      <section className="section paper-2-band texture-stone">
         <div className="container">
           <SectionHead label="Approach" title="How the work was run">
             <p>The company’s documented five-stage process, applied to this project’s scope.</p>

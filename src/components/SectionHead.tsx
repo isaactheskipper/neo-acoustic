@@ -8,11 +8,18 @@ type SectionHeadProps = {
   children?: ReactNode
   action?: ReactNode
   id?: string
+  /* Oversized editorial numbering beside the heading (wave 3). */
+  index?: string
 }
 
-export function SectionHead({ label, title, children, action, id }: SectionHeadProps) {
+export function SectionHead({ label, title, children, action, id, index }: SectionHeadProps) {
   return (
-    <div className="section-head" id={id}>
+    <div className={`section-head${index ? ' section-head--index' : ''}`} id={id}>
+      {index && (
+        <span className="section-index" aria-hidden="true">
+          {index}
+        </span>
+      )}
       <div className="section-title">
         <span className="mono-label">{label}</span>
         <h2>{title}</h2>

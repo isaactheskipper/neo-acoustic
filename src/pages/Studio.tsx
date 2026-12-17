@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { ArrowUpRight, Check } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { PageHero } from '../components/PageHero'
 import {
@@ -64,7 +64,7 @@ export default function Studio() {
         ]}
       />
 
-      <section className="section">
+      <section className="section texture-stone">
         <div className="container">
           <div className="demo-banner" style={{ marginBottom: 'var(--spacing-8)' }}>
             <Check size={16} aria-hidden="true" />
@@ -230,6 +230,9 @@ export default function Studio() {
                       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                         <button type="button" className="btn btn-outline btn-sm" onClick={addNote} disabled={!note.trim()}>
                           Save note
+                          <span className="btn-icon">
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </span>
                         </button>
                         {saved && (
                           <span role="status" style={{ color: 'var(--success)', fontWeight: 600, fontSize: 'var(--fs-small)' }}>

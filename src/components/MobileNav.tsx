@@ -160,7 +160,9 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
 
         <Link to="/brief" className="btn btn-signal mobile-quote" onClick={handleClose}>
           Discuss your project
-          <ArrowUpRight size={17} aria-hidden="true" />
+          <span className="btn-icon">
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </span>
         </Link>
       </nav>
 
