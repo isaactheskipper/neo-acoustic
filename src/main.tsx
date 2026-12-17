@@ -13,6 +13,22 @@ import './styles/print.css'
 
 import App from './App'
 
+/* GitHub Pages SPA fallback.
+   When a deep link (e.g. /neo-acoustic/projects) is refreshed, GitHub Pages
+   serves 404.html which redirects to index.html?__gh_path=/neo-acoustic/projects.
+   We read that parameter here, synchronously replace the history entry so the
+   address bar shows the real route, then let BrowserRouter render it. */
+(function () {
+  const params = new URLSearchParams(window.location.search)
+  const ghPath = params.get('__gh_path')
+  if (ghPath) {
+    window.history.replaceState({}, '', ghPath)
+    // Strip the query param from the URL without adding a history entry.
+    const clean = window.location.origin + window.location.pathname + window.location.hash
+    window.history.replaceState({}, '', clean)
+  }
+})()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
