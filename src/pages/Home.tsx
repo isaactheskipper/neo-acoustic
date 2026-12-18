@@ -10,7 +10,7 @@ import { projects } from '../data/projects'
 import { industries } from '../data/industries'
 import { articles } from '../data/articles'
 import { projectBySlug } from '../data/projects'
-import heroImg from '../assets/images/office-interior.jpg'
+import heroImg from '../assets/images/hero-luxury-living-room.jpg'
 import introImg from '../assets/images/architecture-blueprint.jpg'
 import introSecondary from '../assets/images/interior-wood-accents.jpg'
 import officeLounge from '../assets/images/office-lounge.jpg'
@@ -90,10 +90,6 @@ export default function Home() {
           <img src={heroImg} alt="" fetchPriority="high" />
         </div>
 
-        <span className="hero-image-note">
-          Illustrative architectural interior — the company publishes no project photography.
-        </span>
-
         <span className="hero-caption vertical-caption" aria-hidden="true">
           Nairobi — building since {company.founded}
         </span>
@@ -107,7 +103,7 @@ export default function Home() {
           </div>
 
           <h1 className="editorial">
-            Interiors, acoustics &amp; joinery.
+            Interiors, acoustics and joinery — designed, built and tuned by <em>one team</em>.
           </h1>
 
           <div className="hero-bottom">
@@ -116,10 +112,10 @@ export default function Home() {
               one Nairobi-based team.
             </p>
             <div className="hero-actions">
-              <Link to="/projects" className="btn btn-signal">
+              <Link to="/projects" className="btn btn-detail">
                 Explore our work
-                <span className="btn-icon">
-                  <ArrowUpRight size={17} aria-hidden="true" />
+                <span className="btn-detail-icon" aria-hidden="true">
+                  <ArrowUpRight size={16} />
                 </span>
               </Link>
             </div>
@@ -453,16 +449,14 @@ export default function Home() {
               approve before anything is bought or built.
             </p>
             <div className="cta-actions">
-              <Link to="/brief" className="btn btn-signal">
+              <Link to="/brief" className="btn btn-detail">
                 Discuss your project
-                <span className="btn-icon">
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                <span className="btn-detail-icon" aria-hidden="true">
+                  <ArrowUpRight size={16} />
                 </span>
               </Link>
               <a href={company.phoneHref} className="btn btn-ghost-light">
-                <span className="btn-icon">
-                  <Phone size={15} aria-hidden="true" />
-                </span>
+                <Phone size={15} aria-hidden="true" />
                 {company.phone}
               </a>
             </div>

@@ -85,8 +85,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--theme-bg);
+  color: var(--theme-text);
   font-family: var(--font-body);
   font-size: var(--fs-body);
   font-weight: var(--weight-regular);
@@ -163,8 +163,8 @@ b {
 }
 
 ::selection {
-  background: var(--signal);
-  color: #fff;
+  background: var(--theme-selection-bg);
+  color: var(--theme-selection-fg);
 }
 
 :focus-visible {
@@ -361,7 +361,7 @@ h4,
 }
 
 .dark-band {
-  background: var(--ink);
+  background: var(--band-deep);
   color: var(--on-dark);
 }
 
@@ -377,11 +377,11 @@ h4,
 }
 
 .paper-band {
-  background: var(--paper);
+  background: var(--theme-surface);
 }
 
 .paper-2-band {
-  background: var(--paper-2);
+  background: var(--theme-surface-2);
 }
 
 .sr-only,
@@ -403,8 +403,8 @@ h4,
   left: 10px;
   z-index: var(--z-skip);
   transform: translateY(-200%);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--theme-text);
+  color: var(--theme-bg);
   padding: 12px 20px;
   font-family: var(--font-display);
   font-size: var(--fs-small);
@@ -416,81 +416,50 @@ h4,
   transform: translateY(0);
 }
 
-/* ---------- Signature button (pill, bronze) ---------- */
+/* ---------- Buttons ---------- */
 .btn {
-  --btn-bg: var(--btn-sig-bg);          /* warm bronze #967653 */
-  --btn-fg: var(--btn-sig-fg);          /* ivory #F4F0E8 */
-  --btn-border: var(--btn-sig-bg);
+  --btn-bg: var(--ink);
+  --btn-fg: var(--paper);
+  --btn-border: var(--ink);
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px;
   min-height: 50px;
-  padding: 0 24px;
+  padding: 13px 22px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   border: 1px solid var(--btn-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-btn);
   font-family: var(--font-display);
   font-size: var(--fs-small);
   font-weight: var(--weight-medium);
   letter-spacing: 0;
   line-height: 1.2;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--dur-btn) var(--ease),
-    color var(--dur-btn) var(--ease),
-    border-color var(--dur-btn) var(--ease);
-}
-
-.btn-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--btn-icon-size);
-  height: var(--btn-icon-size);
-  min-width: var(--btn-icon-size);
-  min-height: var(--btn-icon-size);
-  border-radius: 50%;
-  background: var(--btn-fg);
-  color: var(--ink);
-  flex: none;
-  margin-left: auto;
-  transition:
-    background var(--dur-btn) var(--ease),
-    color var(--dur-btn) var(--ease);
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .btn svg {
   flex: none;
-  transition: transform var(--dur-btn) var(--ease);
-}
-
-.btn:hover {
-  --btn-bg: var(--btn-sig-hover-bg);    /* warm stone #D5C5AA */
-  --btn-fg: var(--btn-sig-hover-fg);    /* charcoal #252522 */
-  --btn-border: var(--btn-sig-hover-bg);
-}
-
-.btn:hover .btn-icon {
-  background: var(--btn-sig-hover-fg);  /* charcoal */
-  color: var(--btn-sig-fg);             /* ivory */
+  transition: transform var(--dur) var(--ease);
 }
 
 .btn:hover svg {
-  transform: rotate(45deg);
+  transform: translate(2px, -2px);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
 }
 
 .btn:active {
-  transform: translateY(0.5px);
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: var(--radius-pill);
+  transform: translateY(0);
 }
 
 .btn:disabled {
@@ -500,87 +469,57 @@ h4,
 }
 
 .btn-signal {
-  /* Signal variant is now the signature pill — kept for backwards compat. */
+  --btn-bg: var(--bronze);
+  --btn-fg: var(--ivory);
+  --btn-border: var(--bronze);
+}
+
+.btn-signal:hover {
+  --btn-bg: var(--bronze-deep);
+  --btn-border: var(--bronze-deep);
 }
 
 .btn-outline {
   --btn-bg: transparent;
-  --btn-fg: var(--ink);
-  --btn-border: var(--signal);
-  color: var(--ink);
+  --btn-fg: var(--theme-text);
+  --btn-border: var(--line-strong);
 }
 
 .btn-outline:hover {
-  --btn-bg: var(--signal);
-  --btn-fg: #fff;
-  --btn-border: var(--signal);
-}
-
-.btn-outline .btn-icon {
-  background: transparent;
-  color: var(--ink);
-}
-
-.btn-outline:hover .btn-icon {
-  background: #fff;
-  color: var(--ink);
+  --btn-bg: var(--theme-text);
+  --btn-fg: var(--theme-bg);
+  --btn-border: var(--theme-text);
 }
 
 .btn-ghost-light {
   --btn-bg: transparent;
-  --btn-fg: var(--paper);
+  --btn-fg: var(--on-dark);
   --btn-border: var(--line-dark-strong);
 }
 
 .btn-ghost-light:hover {
-  --btn-bg: var(--paper);
-  --btn-fg: var(--ink);
-  --btn-border: var(--paper);
-}
-
-.btn-ghost-light .btn-icon {
-  background: transparent;
-  color: var(--paper);
-}
-
-.btn-ghost-light:hover .btn-icon {
-  background: var(--paper);
-  color: var(--ink);
+  --btn-bg: var(--ivory);
+  --btn-fg: var(--band-deep);
+  --btn-border: var(--ivory);
 }
 
 .btn-light {
-  --btn-bg: var(--paper);
-  --btn-fg: var(--ink);
-  --btn-border: var(--paper);
-}
-
-.btn-light .btn-icon {
-  background: var(--ink);
-  color: var(--paper);
+  --btn-bg: var(--ivory);
+  --btn-fg: var(--band-deep);
+  --btn-border: var(--ivory);
 }
 
 .btn-light:hover {
-  --btn-bg: #fff;
-  --btn-border: #fff;
-}
-
-.btn-light:hover .btn-icon {
-  background: #fff;
-  color: var(--ink);
+  --btn-bg: var(--theme-elevated);
+  --btn-fg: var(--band-deep);
+  --btn-border: var(--theme-elevated);
 }
 
 .btn-sm {
   min-height: 42px;
-  padding: 0 18px;
+  padding: 10px 16px;
   font-size: var(--fs-xxs);
-  gap: 6px;
-}
-
-.btn-sm .btn-icon {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
+  gap: 8px;
 }
 
 .btn-block {
@@ -599,8 +538,6 @@ h4,
   color: var(--ink);
   border-bottom: 1px solid var(--line-strong);
   padding-bottom: 4px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition:
     color var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
@@ -619,7 +556,7 @@ h4,
 
 .on-dark .link-arrow,
 .dark-band .link-arrow {
-  color: var(--paper);
+  color: var(--on-dark);
   border-color: var(--line-dark-strong);
 }
 
@@ -656,11 +593,11 @@ h4,
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid var(--concrete-2);
+  background: var(--theme-field);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-field);
   font-size: var(--fs-small);
-  color: var(--ink);
+  color: var(--theme-text);
   transition:
     border-color var(--dur-fast) var(--ease),
     background var(--dur-fast) var(--ease),
@@ -695,7 +632,7 @@ h4,
 .field input:hover,
 .field select:hover,
 .field textarea:hover {
-  border-color: var(--ink);
+  border-color: var(--theme-border-hover);
 }
 
 .field input:focus,
@@ -703,7 +640,7 @@ h4,
 .field textarea:focus {
   outline: none;
   border-color: var(--signal-deep);
-  background: #fffdf9;
+  background: var(--theme-field-focus);
   box-shadow: 0 0 0 1px var(--signal-deep);
 }
 

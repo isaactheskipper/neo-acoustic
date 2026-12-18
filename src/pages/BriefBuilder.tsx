@@ -1,6 +1,27 @@
-import { useEffect, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Upload, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  AudioLines,
+  BedDouble,
+  Building2,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Church,
+  Compass,
+  GraduationCap,
+  Hammer,
+  HardHat,
+  Home,
+  PenLine,
+  Store,
+  Upload,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { PageHero } from '../components/PageHero'
 import { company } from '../data/company'
@@ -17,13 +38,33 @@ import {
   PROPERTY_TYPES,
   SERVICE_CHOICES,
   STEPS,
-  STEP_LABELS,
+  STEP_TITLES,
   STORE_BYTES,
   TIMELINES,
   YES_NO,
 } from '../data/briefBuilder'
 
 const DRAFT_KEY = 'nai-brief-draft-v2'
+
+/* Quiet architectural identifiers for the selectable options — one glyph per
+   line of work, drawn in the bronze accent, never decorative filler. */
+const TYPE_ICONS: Record<string, LucideIcon> = {
+  office: Building2,
+  residential: Home,
+  school: GraduationCap,
+  hospitality: BedDouble,
+  worship: Church,
+  retail: Store,
+  other: Compass,
+}
+
+const SERVICE_ICONS: Record<string, LucideIcon> = {
+  'interior-design': PenLine,
+  acoustics: AudioLines,
+  joinery: Hammer,
+  construction: HardHat,
+  unsure: Compass,
+}
 
 type Draft = {
   propertyType: string
@@ -75,6 +116,13 @@ function loadDraft(): Draft {
   return emptyDraft
 }
 
+function hasDraftContent(d: Draft): boolean {
+  return (Object.keys(d) as (keyof Draft)[]).some((key) => {
+    const value = d[key]
+    return Array.isArray(value) ? value.length > 0 : value.trim().length > 0
+  })
+}
+
 function formatFileSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
@@ -82,6 +130,70 @@ function formatFileSize(bytes: number): string {
 
 function labelFor(id: string): string {
   return SERVICE_CHOICES.find((s) => s.id === id)?.label ?? id
+}
+
+const pad2 = (n: number): string => String(n).padStart(2, '0')
+
+function hasService(d: Draft, id: string): boolean {
+  return id === 'unsure' ? d.services.includes('unsure') : d.services.includes(id)
+}
+
+function wantsAcousticsIn(d: Draft): boolean {
+  return hasService(d, 'acoustics') || hasService(d, 'unsure')
+}
+
+function wantsInteriorIn(d: Draft): boolean {
+  return hasService(d, 'interior-design') || hasService(d, 'unsure')
+}
+
+function wantsJoineryIn(d: Draft): boolean {
+  return hasService(d, 'joinery') || hasService(d, 'unsure')
+}
+
+function wantsConstructionIn(d: Draft): boolean {
+  return hasService(d, 'construction') || hasService(d, 'unsure')
+}
+
+/* Every conditional answer is captured once, against the same draft snapshot
+   that is stored and handed to WhatsApp on a successful submission. */
+function specRowsFor(d: Draft): { label: string; value: string }[] {
+  const rows: { label: string; value: string }[] = []
+  const acoustics = wantsAcousticsIn(d)
+  const interior = wantsInteriorIn(d)
+  const joinery = wantsJoineryIn(d)
+  const construction = wantsConstructionIn(d)
+  if (d.propertyType === 'other' && d.otherType) rows.push({ label: 'Project (other)', value: d.otherType })
+  if (acoustics) {
+    rows.push({ label: 'Acoustic environment', value: d.acousticEnvironment })
+    rows.push({ label: 'Acoustic problem', value: d.acousticProblem })
+  }
+  if (interior) rows.push({ label: 'Space type', value: d.interiorSpace })
+  if (joinery && d.joineryItems.length) rows.push({ label: 'Joinery items', value: d.joineryItems.join(', ') })
+  if (construction) rows.push({ label: 'Construction scope', value: d.constructionScope })
+  if (d.liveBuilding) rows.push({ label: 'Building stays operational', value: d.liveBuilding })
+  return rows.filter((r) => r.value)
+}
+
+function displayPropertyType(d: Draft): string {
+  if (d.propertyType === 'other') return `Other: ${d.otherType}`
+  return PROPERTY_TYPES.find((p) => p.id === d.propertyType)?.label ?? d.propertyType
+}
+
+function whatsappHrefFor(ref: string, d: Draft): string {
+  const lines = [
+    `Hello Neo Acoustic & Interiors, I saved a project brief (reference ${ref}) in the demo site and would like to discuss it.`,
+    '',
+    `Project type: ${displayPropertyType(d)}`,
+    `Services: ${d.services.map(labelFor).join(', ')}`,
+    `Description: ${d.description}`,
+  ]
+  for (const row of specRowsFor(d)) lines.push(`${row.label}: ${row.value}`)
+  lines.push(`Location: ${d.location}`, `Budget: ${d.budget}`, `Timeline: ${d.timeline}`, `Name: ${d.name}`, `Email: ${d.email}`)
+  if (d.phone) lines.push(`Phone: ${d.phone}`)
+  if (d.files.length) {
+    lines.push(`Reference files noted: ${d.files.map((f) => `${f.name} (${formatFileSize(f.size)})`).join(', ')}`)
+  }
+  return `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
 }
 
 /* ---------- small field helpers (reference pattern) ---------- */
@@ -96,6 +208,8 @@ function TextField({
   type = 'text',
   optional,
   hint,
+  autoComplete,
+  inputMode,
 }: {
   id: string
   label: string
@@ -106,7 +220,12 @@ function TextField({
   type?: string
   optional?: boolean
   hint?: string
+  autoComplete?: string
+  inputMode?: 'text' | 'email' | 'tel' | 'numeric' | 'search' | 'url' | 'none' | 'decimal'
 }) {
+  const errorId = error ? `${id}-error` : undefined
+  const hintId = hint ? `${id}-hint` : undefined
+  const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined
   return (
     <div className="field qb-field">
       <label className="field-label" htmlFor={id}>
@@ -119,13 +238,16 @@ function TextField({
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+        aria-describedby={describedBy}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
       />
-      {error ? (
-        <span className="field-error" id={`${id}-error`}>{error}</span>
-      ) : hint ? (
-        <span className="field-hint" id={`${id}-hint`}>{hint}</span>
-      ) : null}
+      {hint && (
+        <span className="field-hint" id={hintId}>{hint}</span>
+      )}
+      {error && (
+        <span className="field-error" id={errorId} role="alert">{error}</span>
+      )}
     </div>
   )
 }
@@ -151,22 +273,84 @@ function SelectField({
   error?: string
   hint?: string
 }) {
+  const errorId = error ? `${id}-error` : undefined
+  const hintId = hint ? `${id}-hint` : undefined
+  const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined
   return (
     <div className="field qb-field">
       <label className="field-label" htmlFor={id}>
         {label} {optional && <span style={{ textTransform: 'none' }}>(optional)</span>}
       </label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)}>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+      >
         <option value="">{placeholder}</option>
         {options.map((option) => (
           <option key={option} value={option}>{option}</option>
         ))}
       </select>
-      {error ? (
-        <span className="field-error">{error}</span>
-      ) : hint ? (
-        <span className="field-hint">{hint}</span>
-      ) : null}
+      {hint && (
+        <span className="field-hint" id={hintId}>{hint}</span>
+      )}
+      {error && (
+        <span className="field-error" id={errorId} role="alert">{error}</span>
+      )}
+    </div>
+  )
+}
+
+/* The specification sheet groups the same rows the way a prepared brief
+   would be filed: project, specification, ground & budget, contact.
+   Rendered on the sticky desktop sheet and the collapsible mobile sheet. */
+function SpecSheet({
+  groups,
+  files,
+}: {
+  groups: { title: string; rows: { label: string; value: string; step: number }[] }[]
+  files: number
+}) {
+  return (
+    <div className="qb-spec-sheet">
+      {groups.map((group) => (
+        <div className="qb-spec-group" key={group.title}>
+          <h4>{group.title}</h4>
+          <dl className="qb-spec-list">
+            {group.rows.map((r) => (
+              <div key={r.label} className={r.value ? 'is-done' : 'is-pending'}>
+                <dt>{r.label}</dt>
+                <dd>
+                  {r.value || (
+                    <span className="qb-pending">
+                      Pending<span className="qb-pending-step">step {pad2(r.step + 1)}</span>
+                    </span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+      <div className="qb-spec-group">
+        <h4>References</h4>
+        <dl className="qb-spec-list">
+          <div className={files ? 'is-done' : 'is-pending'}>
+            <dt>Attached files</dt>
+            <dd>
+              {files ? (
+                `${files} file${files > 1 ? 's' : ''}`
+              ) : (
+                <span className="qb-pending">
+                  None<span className="qb-pending-step">step {pad2(6)}</span>
+                </span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </div>
     </div>
   )
 }
@@ -191,7 +375,16 @@ export default function BriefBuilder() {
   const [formError, setFormError] = useState<string | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-  const [sent, setSent] = useState<{ ref: string; files: number } | null>(null)
+  const [sent, setSent] = useState<{ ref: string; files: number; waHref: string } | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [focusRequest, setFocusRequest] = useState<{ kind: 'step' | 'error' | 'success' } | null>(null)
+
+  const stepRef = useRef<HTMLDivElement>(null)
+  const successRef = useRef<HTMLDivElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const skipAutosaveRef = useRef(false)
 
   const has = (id: string) => draft.services.includes(id)
   const wantsAcoustics = has('acoustics') || has('unsure')
@@ -199,23 +392,81 @@ export default function BriefBuilder() {
   const wantsJoinery = has('joinery') || has('unsure')
   const wantsConstruction = has('construction') || has('unsure')
 
-  // autosave the draft so nothing is lost on an accidental reload
+  // Autosave the draft so nothing is lost on an accidental reload. A
+  // successful submission sets skipAutosaveRef first: the cleared draft must
+  // not be written back to storage as an empty record. A pristine (or fully
+  // cleared) draft removes the key, so a clean reload stays clean.
   useEffect(() => {
+    if (skipAutosaveRef.current) {
+      skipAutosaveRef.current = false
+      return
+    }
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+      if (hasDraftContent(draft)) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+      } else {
+        localStorage.removeItem(DRAFT_KEY)
+      }
+      queueMicrotask(() => setSaveError((previous) => (previous ? null : previous)))
     } catch {
-      /* demo mode: storage may be unavailable; the wizard keeps working in memory */
+      queueMicrotask(() =>
+        setSaveError(
+          'This browser could not autosave your draft. Your answers stay on this page, but reloading may lose them — check browser storage or private-mode settings.',
+        ),
+      )
     }
   }, [draft])
 
-  const update = <K extends keyof Draft>(key: K, value: Draft[K]) => {
-    setDraft((d) => ({ ...d, [key]: value }))
-    setErrors((x) => {
-      if (!x[key as string]) return x
-      const next = { ...x }
-      delete next[key as string]
+  /* All navigation and validation run through this post-render manager:
+     one effect scrolls or focuses after React has committed the new step
+     and its errors, never before. */
+  useEffect(() => {
+    if (!focusRequest) return
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth'
+
+    if (focusRequest.kind === 'success') {
+      const panel = successRef.current
+      if (!panel) return
+      panel.scrollIntoView({ behavior, block: 'start' })
+      panel.focus({ preventScroll: true })
+      return
+    }
+
+    const current = stepRef.current
+    if (!current) return
+
+    if (focusRequest.kind === 'step') {
+      current.scrollIntoView({ behavior, block: 'start' })
+      const heading = current.querySelector<HTMLElement>('.qb-step-head h2')
+      heading?.focus({ preventScroll: true })
+      return
+    }
+
+    const invalid = current.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (!invalid) return
+    invalid.focus({ preventScroll: true })
+    const target =
+      invalid.closest<HTMLElement>('.qb-type-card, .qb-check-chip') ??
+      invalid.closest<HTMLElement>('.qb-field, fieldset') ??
+      invalid
+    target.scrollIntoView({ behavior, block: 'center' })
+  }, [focusRequest])
+
+  const clearError = (key: string) => {
+    setErrors((previous) => {
+      if (!(key in previous)) return previous
+      const next = { ...previous }
+      delete next[key]
       return next
     })
+  }
+
+  const update = <K extends keyof Draft>(key: K, value: Draft[K]) => {
+    setDraft((d) => ({ ...d, [key]: value }))
+    clearError(key as string)
+    setFormError(null)
+    setSubmitError(null)
   }
 
   const toggleService = (id: string) => {
@@ -223,7 +474,9 @@ export default function BriefBuilder() {
       ...d,
       services: d.services.includes(id) ? d.services.filter((s) => s !== id) : [...d.services, id],
     }))
-    setErrors((x) => ({ ...x, services: '' }))
+    clearError('services')
+    setFormError(null)
+    setSubmitError(null)
   }
 
   const toggleJoinery = (item: string) => {
@@ -233,6 +486,9 @@ export default function BriefBuilder() {
         ? d.joineryItems.filter((s) => s !== item)
         : [...d.joineryItems, item],
     }))
+    clearError('joineryItems')
+    setFormError(null)
+    setSubmitError(null)
   }
 
   const stepValid = (i: number): Record<string, string> => {
@@ -258,11 +514,14 @@ export default function BriefBuilder() {
     }
     if (i === 6) {
       if (!draft.name.trim()) e.name = 'Write the name we should reply to.'
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)) e.email = 'Write an email address with an @, like name@example.com.'
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim()))
+        e.email = 'Write an email address with an @, like name@example.com.'
     }
     return e
   }
 
+  /* Source order mirrors the rendered steps, including the budget and
+     timeline group on step 5 (index 4) and contact fields. */
   const firstErrorStep = (found: Record<string, string>): number => {
     const order: [string, number][] = [
       ['propertyType', 0], ['otherType', 0],
@@ -281,28 +540,30 @@ export default function BriefBuilder() {
     setErrors(found)
     if (Object.keys(found).length) {
       setFormError('Please complete the highlighted fields before continuing.')
-      const first = document.querySelector<HTMLElement>('[aria-invalid="true"]')
-      first?.focus()
+      setFocusRequest({ kind: 'error' })
       return
     }
     setFormError(null)
+    setSubmitError(null)
     setStep((s) => Math.min(s + 1, STEPS.length - 1))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setFocusRequest({ kind: 'step' })
   }
 
   const back = () => {
     setErrors({})
     setFormError(null)
+    setSubmitError(null)
     setStep((s) => Math.max(s - 1, 0))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setFocusRequest({ kind: 'step' })
   }
 
   const goTo = (target: number) => {
     if (target > step) return
     setErrors({})
     setFormError(null)
+    setSubmitError(null)
     setStep(target)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setFocusRequest({ kind: 'step' })
   }
 
   /* ---------- files ---------- */
@@ -336,6 +597,9 @@ export default function BriefBuilder() {
         reader.onload = () => {
           setDraft((d) => ({ ...d, files: [...d.files, { ...meta, dataUrl: String(reader.result) }] }))
         }
+        reader.onerror = () => {
+          setFileError(`${file.name}: this browser could not read the file.`)
+        }
         reader.readAsDataURL(file)
       } else {
         setDraft((d) => ({ ...d, files: [...d.files, meta] }))
@@ -356,50 +620,63 @@ export default function BriefBuilder() {
 
   /* ---------- submit ---------- */
 
-  const specRows = (): { label: string; value: string }[] => {
-    const rows: { label: string; value: string }[] = []
-    if (draft.propertyType === 'other' && draft.otherType) rows.push({ label: 'Project (other)', value: draft.otherType })
-    if (wantsAcoustics) {
-      rows.push({ label: 'Acoustic environment', value: draft.acousticEnvironment })
-      rows.push({ label: 'Acoustic problem', value: draft.acousticProblem })
-    }
-    if (wantsInterior) rows.push({ label: 'Space type', value: draft.interiorSpace })
-    if (wantsJoinery && draft.joineryItems.length) rows.push({ label: 'Joinery items', value: draft.joineryItems.join(', ') })
-    if (wantsConstruction) rows.push({ label: 'Construction scope', value: draft.constructionScope })
-    if (draft.liveBuilding) rows.push({ label: 'Building stays operational', value: draft.liveBuilding })
-    return rows.filter((r) => r.value)
-  }
-
   const submit = async () => {
+    if (submitting) return
     const all: Record<string, string> = {}
     for (let i = 0; i < STEPS.length; i += 1) Object.assign(all, stepValid(i))
     if (Object.keys(all).length) {
       setErrors(all)
       setStep(firstErrorStep(all))
       setFormError('Please correct the highlighted fields before sending your brief.')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      setSubmitError(null)
+      setFocusRequest({ kind: 'error' })
       return
     }
-    const row = await store.create({
-      source: 'brief-builder',
-      service: draft.services.map(labelFor).join(' + '),
-      description: draft.description,
-      propertyType: draft.propertyType === 'other' ? `Other: ${draft.otherType}` : (PROPERTY_TYPES.find((p) => p.id === draft.propertyType)?.label ?? draft.propertyType),
-      location: draft.location,
-      budget: draft.budget,
-      timeline: draft.timeline,
-      contact: { name: draft.name, email: draft.email, phone: draft.phone || undefined },
-      files: draft.files,
-      specs: specRows(),
-    })
-    setSent({ ref: row.ref, files: draft.files.length })
-    setDraft(emptyDraft)
-    try {
-      localStorage.removeItem(DRAFT_KEY)
-    } catch {
-      /* ignore */
+
+    const snapshot: Draft = {
+      ...draft,
+      services: [...draft.services],
+      joineryItems: [...draft.joineryItems],
+      files: [...draft.files],
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const specs = specRowsFor(snapshot)
+
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const row = await store.create({
+        source: 'brief-builder',
+        service: snapshot.services.map(labelFor).join(' + '),
+        description: snapshot.description,
+        propertyType: displayPropertyType(snapshot),
+        location: snapshot.location,
+        budget: snapshot.budget,
+        timeline: snapshot.timeline,
+        contact: { name: snapshot.name, email: snapshot.email, phone: snapshot.phone || undefined },
+        files: snapshot.files,
+        specs,
+      })
+      const waHref = whatsappHrefFor(row.ref, snapshot)
+      setSent({ ref: row.ref, files: snapshot.files.length, waHref })
+      setErrors({})
+      setFormError(null)
+      setFileError(null)
+      setDragging(false)
+      try {
+        localStorage.removeItem(DRAFT_KEY)
+      } catch {
+        /* the saved enquiry is already complete; clearing the draft is best effort */
+      }
+      skipAutosaveRef.current = true
+      setDraft(emptyDraft)
+      setSubmitting(false)
+      setFocusRequest({ kind: 'success' })
+    } catch {
+      setSubmitting(false)
+      setSubmitError(
+        'Your brief could not be saved in this browser — storage is unavailable or full. Nothing was sent, and your answers are still here; free some space or use WhatsApp/phone to contact Neo directly, then try again.',
+      )
+    }
   }
 
   /* ---------- summary rows ---------- */
@@ -423,7 +700,19 @@ export default function BriefBuilder() {
     { label: 'Timeline', value: draft.timeline, step: 4 },
     { label: 'Name', value: draft.name, step: 6 },
     { label: 'Email', value: draft.email, step: 6 },
+    ...(draft.phone ? [{ label: 'Phone', value: draft.phone, step: 6 }] : []),
   ]
+
+  /* The specification sheet groups the same rows the way a prepared brief
+     would be filed: project, specification, ground & budget, contact. */
+  const specGroups: { title: string; rows: { label: string; value: string; step: number }[] }[] = [
+    { title: 'Project', rows: summaryRows.filter((r) => r.step <= 1) },
+    { title: 'Specification', rows: summaryRows.filter((r) => r.step === 2) },
+    { title: 'Ground & budget', rows: summaryRows.filter((r) => r.step === 3 || r.step === 4) },
+    { title: 'Contact', rows: summaryRows.filter((r) => r.step === 6) },
+  ]
+
+  const completedSteps = step /* every step before the current one is validated */
 
   return (
     <>
@@ -445,96 +734,159 @@ export default function BriefBuilder() {
         ]}
       />
 
-      <section className="section-sm">
+      <section className="section-sm qb-section">
         <div className="container">
           {sent ? (
-            <div className="qb-success" style={{ maxWidth: 720 }}>
+            <div
+              className="qb-success"
+              ref={successRef}
+              tabIndex={-1}
+              role="status"
+              aria-labelledby="qb-success-title"
+            >
               <CheckCircle2 size={30} aria-hidden="true" />
-              <h2>Reference {sent.ref}</h2>
-              <p className="lead" style={{ color: 'var(--ink)' }}>
+              <span className="mono-label">Brief saved</span>
+              <h2 id="qb-success-title">Reference {sent.ref}</h2>
+              <p className="lead">
                 Your brief is stored in this browser{sent.files ? ` with ${sent.files} reference file(s) noted` : ''}{' '}
                 and would appear in the company’s enquiry workspace in production. Nothing has been sent to Neo
-                Acoustic &amp; Interiors by this site.
+                Acoustic &amp; Interiors by this site — use WhatsApp below if you want to send it yourself.
               </p>
-              <div className="qb-success-actions" style={{ width: '100%' }}>
-                <Link className="btn btn-signal" to="/studio">
+              <div className="qb-success-actions">
+                <Link className="btn btn-detail" to="/studio">
                   Open the demo workspace
-                  <span className="btn-icon">
-                    <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="btn-detail-icon" aria-hidden="true">
+                    <ArrowUpRight size={16} />
                   </span>
                 </Link>
-                <a className="btn btn-outline" href={`https://wa.me/${company.whatsapp}`}>
+                <a
+                  className="btn btn-outline"
+                  href={sent.waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Send it on WhatsApp now
-                  <span className="btn-icon">
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </span>
                 </a>
               </div>
             </div>
           ) : (
             <>
-              <nav className="qb-progress" aria-label="Brief builder progress">
-                {STEPS.map((label, index) => (
-                  <button
-                    type="button"
-                    key={label}
-                    className={`qb-progress-step${index === step ? ' is-current' : ''}${index < step ? ' is-complete' : ''}`}
-                    aria-current={index === step ? 'step' : undefined}
-                    disabled={index > step}
-                    onClick={() => goTo(index)}
-                  >
-                    <span className="qb-progress-num">
-                      {index < step ? <Check size={14} aria-hidden="true" /> : String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span>{STEP_LABELS[label] ?? label}</span>
-                  </button>
-                ))}
+              {/* Desktop progress rail: numbered stops on a hairline, completed
+                  in bronze, current ringed, upcoming quiet. */}
+              <nav className="qb-rail" aria-label="Brief builder progress">
+                <ol>
+                  {STEPS.map((label, index) => (
+                    <li
+                      key={label}
+                      className={`${index === step ? 'is-current' : ''}${index < step ? 'is-complete' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        disabled={index > step}
+                        aria-current={index === step ? 'step' : undefined}
+                        onClick={() => goTo(index)}
+                      >
+                        <span className="qb-rail-num" aria-hidden="true">
+                          {index < step ? <Check size={13} strokeWidth={2.4} /> : pad2(index + 1)}
+                        </span>
+                        <span className="qb-rail-label">{STEP_TITLES[index]}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
               </nav>
+
+              {/* Mobile progress header: step count, current title, hairline meter */}
+              <div className="qb-mobile-head">
+                <div className="qb-mobile-head-row">
+                  <span className="qb-mobile-step">
+                    Step {pad2(step + 1)} / {pad2(STEPS.length)}
+                  </span>
+                  <span className="qb-mobile-title">{STEP_TITLES[step]}</span>
+                </div>
+                <div
+                  className="qb-mobile-bar"
+                  role="progressbar"
+                  aria-label="Brief progress"
+                  aria-valuenow={step + 1}
+                  aria-valuemin={1}
+                  aria-valuemax={STEPS.length}
+                >
+                  <span style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+                </div>
+              </div>
 
               <div className="qb-layout">
                 <div className="qb-main">
-                  <div className="qb-panel">
-                    {(formError) && (
+                  <div className="qb-panel texture-stone">
+                    {formError && (
                       <p className="qb-validation-summary" role="alert">{formError}</p>
+                    )}
+                    {saveError && (
+                      <p className="qb-save-warning" role="status">{saveError}</p>
                     )}
 
                     {/* ---------- Step 1: project type ---------- */}
                     {step === 0 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 01 / project type</span>
-                        <h2>What kind of project is this?</h2>
-                        <p className="qb-intro">Choose the closest match. It shapes the questions that follow.</p>
-                        <div className="qb-type-grid" role="radiogroup" aria-label="Project type">
-                          {PROPERTY_TYPES.map((type) => (
-                            <label
-                              key={type.id}
-                              className={`qb-type-card${draft.propertyType === type.id ? ' is-selected' : ''}`}
-                            >
-                              <input
-                                type="radio"
-                                name="propertyType"
-                                value={type.id}
-                                checked={draft.propertyType === type.id}
-                                onChange={() => update('propertyType', type.id)}
-                                aria-invalid={!!errors.propertyType}
-                              />
-                              <span className="qb-type-name">{type.label}</span>
-                              <span className="qb-type-desc">{type.desc}</span>
-                            </label>
-                          ))}
-                        </div>
-                        {errors.propertyType && <p className="field-error" style={{ marginTop: 12 }}>{errors.propertyType}</p>}
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>What kind of project is this?</h2>
+                          <p className="qb-intro">Choose the closest match. It shapes the questions that follow.</p>
+                        </header>
+                        <fieldset
+                          className="qb-fieldset"
+                          aria-describedby={errors.propertyType ? 'qb-property-error' : undefined}
+                        >
+                          <legend className="fieldset-title">Project type</legend>
+                          <div className="qb-type-grid">
+                            {PROPERTY_TYPES.map((type) => {
+                              const Icon = TYPE_ICONS[type.id] ?? Compass
+                              return (
+                                <label
+                                  key={type.id}
+                                  className={`qb-type-card${draft.propertyType === type.id ? ' is-selected' : ''}`}
+                                >
+                                  <input
+                                    type="radio"
+                                    name="propertyType"
+                                    value={type.id}
+                                    checked={draft.propertyType === type.id}
+                                    onChange={() => update('propertyType', type.id)}
+                                    aria-invalid={!!errors.propertyType}
+                                    aria-describedby={errors.propertyType ? 'qb-property-error' : undefined}
+                                  />
+                                  <span className="qb-type-icon" aria-hidden="true">
+                                    <Icon size={17} strokeWidth={1.7} />
+                                  </span>
+                                  <span className="qb-type-name">{type.label}</span>
+                                  <span className="qb-type-desc">{type.desc}</span>
+                                  <span className="qb-type-check" aria-hidden="true">
+                                    <Check size={12} strokeWidth={2.6} />
+                                  </span>
+                                </label>
+                              )
+                            })}
+                          </div>
+                          {errors.propertyType && (
+                            <p className="field-error" id="qb-property-error" role="alert">
+                              {errors.propertyType}
+                            </p>
+                          )}
+                        </fieldset>
                         {draft.propertyType === 'other' && (
-                          <div className="field qb-field" style={{ marginTop: 20 }}>
-                            <label className="field-label" htmlFor="qb-other">Describe your project</label>
-                            <input
+                          <div className="qb-other-field">
+                            <TextField
                               id="qb-other"
+                              label="Describe your project"
                               value={draft.otherType}
-                              onChange={(e) => update('otherType', e.target.value)}
+                              onChange={(v) => update('otherType', v)}
+                              error={errors.otherType}
                               placeholder="e.g. a recording booth in a live music venue"
-                              aria-invalid={!!errors.otherType}
+                              autoComplete="off"
                             />
-                            {errors.otherType && <span className="field-error">{errors.otherType}</span>}
                           </div>
                         )}
                       </div>
@@ -542,42 +894,72 @@ export default function BriefBuilder() {
 
                     {/* ---------- Step 2: services ---------- */}
                     {step === 1 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 02 / services</span>
-                        <h2>Which lines do you need?</h2>
-                        <p className="qb-intro">
-                          Choose every line that applies — projects often combine two or three. If nothing fits yet,
-                          choose “Not sure yet” and describe the problem in the next step.
-                        </p>
-                        <div className="qb-type-grid" role="group" aria-label="Services required">
-                          {SERVICE_CHOICES.map((choice) => (
-                            <label
-                              key={choice.id}
-                              className={`qb-type-card${has(choice.id) ? ' is-selected' : ''}`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={has(choice.id)}
-                                onChange={() => toggleService(choice.id)}
-                                aria-invalid={!!errors.services}
-                              />
-                              <span className="qb-type-name">{choice.label}</span>
-                              <span className="qb-type-desc">{choice.desc}</span>
-                            </label>
-                          ))}
-                        </div>
-                        {errors.services && <p className="field-error" style={{ marginTop: 12 }}>{errors.services}</p>}
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>Which lines do you need?</h2>
+                          <p className="qb-intro">
+                            Choose every line that applies — projects often combine two or three. If nothing fits yet,
+                            choose “Not sure yet” and describe the problem in the next step.
+                          </p>
+                        </header>
+                        <fieldset
+                          className="qb-fieldset"
+                          aria-describedby={errors.services ? 'qb-services-error' : undefined}
+                        >
+                          <legend className="fieldset-title">Services required</legend>
+                          <div className="qb-type-grid">
+                            {SERVICE_CHOICES.map((choice) => {
+                              const Icon = SERVICE_ICONS[choice.id] ?? Compass
+                              return (
+                                <label
+                                  key={choice.id}
+                                  className={`qb-type-card${has(choice.id) ? ' is-selected' : ''}`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    name="services"
+                                    value={choice.id}
+                                    checked={has(choice.id)}
+                                    onChange={() => toggleService(choice.id)}
+                                    aria-invalid={!!errors.services}
+                                    aria-describedby={errors.services ? 'qb-services-error' : undefined}
+                                  />
+                                  <span className="qb-type-icon" aria-hidden="true">
+                                    <Icon size={17} strokeWidth={1.7} />
+                                  </span>
+                                  <span className="qb-type-name">{choice.label}</span>
+                                  <span className="qb-type-desc">{choice.desc}</span>
+                                  <span className="qb-type-check" aria-hidden="true">
+                                    <Check size={12} strokeWidth={2.6} />
+                                  </span>
+                                </label>
+                              )
+                            })}
+                          </div>
+                          {errors.services && (
+                            <p className="field-error" id="qb-services-error" role="alert">
+                              {errors.services}
+                            </p>
+                          )}
+                        </fieldset>
                       </div>
                     )}
 
                     {/* ---------- Step 3: specifications (conditional) ---------- */}
                     {step === 2 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 03 / specifications</span>
-                        <h2>Describe the work</h2>
-                        <p className="qb-intro">
-                          Plain words are fine. The questions below adapt to the lines you chose.
-                        </p>
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>Describe the work</h2>
+                          <p className="qb-intro">
+                            Plain words are fine. The questions below adapt to the lines you chose.
+                          </p>
+                        </header>
                         <div className="qb-fields">
                           <div className="field qb-field qb-field-wide">
                             <label className="field-label" htmlFor="qb-desc">Describe the project</label>
@@ -587,14 +969,17 @@ export default function BriefBuilder() {
                               value={draft.description}
                               onChange={(e) => update('description', e.target.value)}
                               aria-invalid={!!errors.description}
-                              aria-describedby="qb-desc-hint"
+                              aria-describedby={
+                                errors.description ? 'qb-desc-error qb-desc-hint' : 'qb-desc-hint'
+                              }
                               placeholder="e.g. Open-plan floor above a restaurant; conversation carries across the desks."
                             />
-                            {errors.description ? (
-                              <span className="field-error">{errors.description}</span>
-                            ) : (
-                              <span className="field-hint" id="qb-desc-hint">
-                                What the space is, and what is wrong or missing.
+                            <span className="field-hint" id="qb-desc-hint">
+                              What the space is, and what is wrong or missing.
+                            </span>
+                            {errors.description && (
+                              <span className="field-error" id="qb-desc-error" role="alert">
+                                {errors.description}
                               </span>
                             )}
                           </div>
@@ -634,22 +1019,52 @@ export default function BriefBuilder() {
                           )}
 
                           {wantsJoinery && (
-                            <fieldset className="qb-field-wide">
-                              <span className="fieldset-title">Joinery items required</span>
+                            <fieldset
+                              className="qb-field-wide qb-chips"
+                              aria-describedby={
+                                errors.joineryItems
+                                  ? 'qb-joinery-error qb-joinery-hint'
+                                  : 'qb-joinery-hint'
+                              }
+                            >
+                              <legend className="fieldset-title">Joinery items required</legend>
+                              <p className="field-hint" id="qb-joinery-hint">
+                                Choose every item that applies — select more than one if needed.
+                              </p>
                               <div className="chip-row">
-                                {JOINERY_ITEMS.map((item) => (
-                                  <button
-                                    key={item}
-                                    type="button"
-                                    className={`chip${draft.joineryItems.includes(item) ? ' is-active' : ''}`}
-                                    aria-pressed={draft.joineryItems.includes(item)}
-                                    onClick={() => toggleJoinery(item)}
-                                  >
-                                    {item}
-                                  </button>
-                                ))}
+                                {JOINERY_ITEMS.map((item) => {
+                                  const selected = draft.joineryItems.includes(item)
+                                  return (
+                                    <label
+                                      key={item}
+                                      className={`chip qb-check-chip${selected ? ' is-selected' : ''}`}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        name="joineryItems"
+                                        value={item}
+                                        checked={selected}
+                                        onChange={() => toggleJoinery(item)}
+                                        aria-invalid={!!errors.joineryItems}
+                                        aria-describedby={
+                                          errors.joineryItems
+                                            ? 'qb-joinery-error qb-joinery-hint'
+                                            : 'qb-joinery-hint'
+                                        }
+                                      />
+                                      <span className="qb-check-box" aria-hidden="true">
+                                        <Check size={12} strokeWidth={2.6} />
+                                      </span>
+                                      <span>{item}</span>
+                                    </label>
+                                  )
+                                })}
                               </div>
-                              {errors.joineryItems && <span className="field-error" style={{ marginTop: 8 }}>{errors.joineryItems}</span>}
+                              {errors.joineryItems && (
+                                <p className="field-error" id="qb-joinery-error" role="alert">
+                                  {errors.joineryItems}
+                                </p>
+                              )}
                             </fieldset>
                           )}
 
@@ -679,10 +1094,14 @@ export default function BriefBuilder() {
 
                     {/* ---------- Step 4: location ---------- */}
                     {step === 3 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 04 / location</span>
-                        <h2>Where is the project?</h2>
-                        <p className="qb-intro">Approximate location is enough at this stage. The site visit fixes the rest.</p>
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>Where is the project?</h2>
+                          <p className="qb-intro">Approximate location is enough at this stage. The site visit fixes the rest.</p>
+                        </header>
                         <div className="qb-fields">
                           <TextField
                             id="qb-loc"
@@ -692,6 +1111,7 @@ export default function BriefBuilder() {
                             error={errors.location}
                             placeholder="e.g. Westlands, Nairobi"
                             hint="A town or area is enough — the site visit fixes the rest."
+                            autoComplete="address-level2"
                           />
                         </div>
                       </div>
@@ -699,18 +1119,28 @@ export default function BriefBuilder() {
 
                     {/* ---------- Step 5: budget & timeline ---------- */}
                     {step === 4 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 05 / budget &amp; timeline</span>
-                        <h2>Range and timing</h2>
-                        <p className="qb-intro">
-                          For planning only — the costed plan comes after the site visit, and the range shapes the
-                          plan, not the price.
-                        </p>
-                        <fieldset style={{ marginBottom: 28 }}>
-                          <span className="fieldset-title">Approximate budget range</span>
-                          <div className="qb-type-grid qb-type-grid--3" role="radiogroup" aria-label="Budget range">
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>Range and timing</h2>
+                          <p className="qb-intro">
+                            For planning only — the costed plan comes after the site visit, and the range shapes the
+                            plan, not the price.
+                          </p>
+                        </header>
+                        <fieldset
+                          className="qb-budget-fieldset"
+                          aria-describedby={errors.budget ? 'qb-budget-error' : undefined}
+                        >
+                          <legend className="fieldset-title">Approximate budget range</legend>
+                          <div className="qb-type-grid qb-type-grid--3">
                             {BUDGETS.map((b) => (
-                              <label key={b} className={`qb-type-card${draft.budget === b ? ' is-selected' : ''}`}>
+                              <label
+                                key={b}
+                                className={`qb-type-card qb-type-card--value${draft.budget === b ? ' is-selected' : ''}`}
+                              >
                                 <input
                                   type="radio"
                                   name="budget"
@@ -718,18 +1148,32 @@ export default function BriefBuilder() {
                                   checked={draft.budget === b}
                                   onChange={() => update('budget', b)}
                                   aria-invalid={!!errors.budget}
+                                  aria-describedby={errors.budget ? 'qb-budget-error' : undefined}
                                 />
                                 <span className="qb-type-name">{b}</span>
+                                <span className="qb-type-check" aria-hidden="true">
+                                  <Check size={12} strokeWidth={2.6} />
+                                </span>
                               </label>
                             ))}
                           </div>
-                          {errors.budget && <p className="field-error" style={{ marginTop: 12 }}>{errors.budget}</p>}
+                          {errors.budget && (
+                            <p className="field-error" id="qb-budget-error" role="alert">
+                              {errors.budget}
+                            </p>
+                          )}
                         </fieldset>
-                        <fieldset>
-                          <span className="fieldset-title">Preferred timeline</span>
-                          <div className="qb-type-grid qb-type-grid--3" role="radiogroup" aria-label="Timeline">
+                        <fieldset
+                          className="qb-fieldset"
+                          aria-describedby={errors.timeline ? 'qb-timeline-error' : undefined}
+                        >
+                          <legend className="fieldset-title">Preferred timeline</legend>
+                          <div className="qb-type-grid qb-type-grid--3">
                             {TIMELINES.map((t) => (
-                              <label key={t} className={`qb-type-card${draft.timeline === t ? ' is-selected' : ''}`}>
+                              <label
+                                key={t}
+                                className={`qb-type-card qb-type-card--value${draft.timeline === t ? ' is-selected' : ''}`}
+                              >
                                 <input
                                   type="radio"
                                   name="timeline"
@@ -737,55 +1181,99 @@ export default function BriefBuilder() {
                                   checked={draft.timeline === t}
                                   onChange={() => update('timeline', t)}
                                   aria-invalid={!!errors.timeline}
+                                  aria-describedby={errors.timeline ? 'qb-timeline-error' : undefined}
                                 />
                                 <span className="qb-type-name">{t}</span>
+                                <span className="qb-type-check" aria-hidden="true">
+                                  <Check size={12} strokeWidth={2.6} />
+                                </span>
                               </label>
                             ))}
                           </div>
-                          {errors.timeline && <p className="field-error" style={{ marginTop: 12 }}>{errors.timeline}</p>}
+                          {errors.timeline && (
+                            <p className="field-error" id="qb-timeline-error" role="alert">
+                              {errors.timeline}
+                            </p>
+                          )}
                         </fieldset>
                       </div>
                     )}
 
                     {/* ---------- Step 6: references ---------- */}
                     {step === 5 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 06 / references</span>
-                        <h2>Add reference files</h2>
-                        <p className="qb-intro">
-                          Drawings, photos or a brief help before the site visit. Files stay on your device in this
-                          demo.
-                        </p>
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>Add reference files</h2>
+                          <p className="qb-intro">
+                            Drawings, photos or a brief help before the site visit. Files stay on your device in this
+                            demo.
+                          </p>
+                        </header>
                         <div
                           className={`qb-dropzone${dragging ? ' is-dragging' : ''}`}
-                          onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+                          onDragOver={(e) => {
+                            e.preventDefault()
+                            setDragging(true)
+                          }}
                           onDragLeave={() => setDragging(false)}
                           onDrop={onDrop}
                         >
-                          <Upload size={22} aria-hidden="true" />
-                          <label htmlFor="qb-files" className="qb-upload-label">Choose files</label>
+                          <span className="qb-dropzone-icon" aria-hidden="true">
+                            <Upload size={20} strokeWidth={1.7} />
+                          </span>
+                          <button
+                            type="button"
+                            className="qb-upload-label"
+                            onClick={() => fileInputRef.current?.click()}
+                            aria-describedby={
+                              fileError ? 'qb-file-error qb-dropzone-note' : 'qb-dropzone-note'
+                            }
+                          >
+                            Choose files
+                          </button>
                           <input
+                            ref={fileInputRef}
                             id="qb-files"
                             type="file"
                             multiple
                             accept=".jpg,.jpeg,.png,.webp,.pdf"
                             onChange={onInputFiles}
-                            className="sr-only"
+                            className="qb-file-input"
+                            tabIndex={-1}
                           />
-                          <span>or drag and drop here · JPEG, PNG, WebP, PDF · max 5 MB each · {MAX_FILES} files</span>
+                          <span className="qb-dropzone-note" id="qb-dropzone-note">
+                            or drag and drop here · JPEG, PNG, WebP, PDF · max 5 MB each · {MAX_FILES} files
+                          </span>
                         </div>
-                        {fileError && <p className="field-error" style={{ marginTop: 12 }}>{fileError}</p>}
+                        <p
+                          className="field-error qb-file-error"
+                          id="qb-file-error"
+                          role="alert"
+                          aria-live="assertive"
+                        >
+                          {fileError ?? ''}
+                        </p>
                         {draft.files.length > 0 && (
                           <ul className="qb-file-list">
                             {draft.files.map((f, i) => (
                               <li key={`${f.name}-${i}`}>
                                 <span>{f.name}</span>
                                 <span className="qb-file-size">
-                                  {formatFileSize(f.size)}{f.stored ? '' : ' · noted only (demo size cap)'}
+                                  {formatFileSize(f.size)}
+                                  {f.stored ? '' : ' · noted only (demo size cap)'}
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={() => setDraft((d) => ({ ...d, files: d.files.filter((_, j) => j !== i) }))}
+                                  onClick={() => {
+                                    setDraft((d) => ({
+                                      ...d,
+                                      files: d.files.filter((_, j) => j !== i),
+                                    }))
+                                    setFileError(null)
+                                  }}
                                   aria-label={`Remove ${f.name}`}
                                 >
                                   <X size={16} aria-hidden="true" />
@@ -803,10 +1291,14 @@ export default function BriefBuilder() {
 
                     {/* ---------- Step 7: contact ---------- */}
                     {step === 6 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 07 / contact</span>
-                        <h2>How should we reach you?</h2>
-                        <p className="qb-intro">Only what the team needs to discuss the enquiry — nothing else is collected.</p>
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>How should we reach you?</h2>
+                          <p className="qb-intro">Only what the team needs to discuss the enquiry — nothing else is collected.</p>
+                        </header>
                         <div className="qb-fields">
                           <TextField
                             id="qb-name"
@@ -815,6 +1307,7 @@ export default function BriefBuilder() {
                             onChange={(v) => update('name', v)}
                             error={errors.name}
                             placeholder="e.g. Jane Wanjiru"
+                            autoComplete="name"
                           />
                           <TextField
                             id="qb-email"
@@ -824,6 +1317,8 @@ export default function BriefBuilder() {
                             error={errors.email}
                             placeholder="name@company.co.ke"
                             type="email"
+                            autoComplete="email"
+                            inputMode="email"
                           />
                           <TextField
                             id="qb-phone"
@@ -832,6 +1327,8 @@ export default function BriefBuilder() {
                             onChange={(v) => update('phone', v)}
                             optional
                             type="tel"
+                            autoComplete="tel"
+                            inputMode="tel"
                             placeholder="Only if you would rather be called than emailed"
                           />
                         </div>
@@ -840,10 +1337,14 @@ export default function BriefBuilder() {
 
                     {/* ---------- Step 8: review ---------- */}
                     {step === 7 && (
-                      <div key={step} className="qb-step">
-                        <span className="mono-label">Step 08 / review</span>
-                        <h2>Review your brief</h2>
-                        <p className="qb-intro">Check the details below. You can go back to any step to make changes.</p>
+                      <div key={step} className="qb-step" ref={stepRef}>
+                        <header className="qb-step-head">
+                          <span className="mono-label">
+                            Step {pad2(step + 1)} / {pad2(STEPS.length)} — {STEP_TITLES[step]}
+                          </span>
+                          <h2 tabIndex={-1}>Review your brief</h2>
+                          <p className="qb-intro">Check the details below. You can go back to any step to make changes.</p>
+                        </header>
                         <div className="qb-review">
                           <div className="qb-review-head">
                             <h3>Entered information</h3>
@@ -876,7 +1377,7 @@ export default function BriefBuilder() {
                                 ))}
                               </ul>
                             ) : (
-                              <p style={{ margin: 0, color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>
+                              <p className="qb-review-empty">
                                 None attached.{' '}
                                 <button type="button" className="qb-link-btn" onClick={() => goTo(5)}>Add files</button>
                               </p>
@@ -902,7 +1403,7 @@ export default function BriefBuilder() {
                           </div>
                         </div>
                         <div className="qb-submit">
-                          <div className="demo-banner" style={{ marginBottom: 18 }}>
+                          <div className="demo-banner">
                             <Check size={16} aria-hidden="true" />
                             <span>
                               Demo mode: submitting saves this brief in your browser’s storage and mints a reference
@@ -910,10 +1411,21 @@ export default function BriefBuilder() {
                               the phone number on the contact page.
                             </span>
                           </div>
-                          <button type="button" className="btn btn-signal btn-block" onClick={submit}>
-                            Save brief &amp; get reference
-                            <span className="btn-icon">
-                              <ArrowUpRight size={16} aria-hidden="true" />
+                          {submitError && (
+                            <p className="qb-validation-summary" id="qb-submit-error" role="alert">
+                              {submitError}
+                            </p>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-detail btn-block"
+                            onClick={submit}
+                            disabled={submitting}
+                            aria-busy={submitting}
+                          >
+                            {submitting ? 'Saving brief…' : 'Save brief & get reference'}
+                            <span className="btn-detail-icon" aria-hidden="true">
+                              <ArrowUpRight size={16} />
                             </span>
                           </button>
                         </div>
@@ -922,20 +1434,20 @@ export default function BriefBuilder() {
 
                     <div className="qb-actions">
                       {step > 0 ? (
-                        <button type="button" className="btn btn-outline" onClick={back}>
-                          <span className="btn-icon">
-                            <ArrowLeft size={16} aria-hidden="true" />
+                        <button type="button" className="btn btn-detail btn-detail--quiet" onClick={back}>
+                          <span className="btn-detail-icon" aria-hidden="true">
+                            <ArrowLeft size={16} />
                           </span>
-                          Back
+                          Previous
                         </button>
                       ) : (
                         <span />
                       )}
                       {step < STEPS.length - 1 && (
-                        <button type="button" className="btn btn-signal" onClick={next}>
+                        <button type="button" className="btn btn-detail" onClick={next}>
                           Continue
-                          <span className="btn-icon">
-                            <ArrowRight size={16} aria-hidden="true" />
+                          <span className="btn-detail-icon" aria-hidden="true">
+                            <ArrowRight size={16} />
                           </span>
                         </button>
                       )}
@@ -943,37 +1455,33 @@ export default function BriefBuilder() {
                   </div>
                 </div>
 
-                <aside className="qb-summary-panel" aria-label="Live brief summary">
-                  <span className="mono-label">Live summary</span>
-                  <h3>Your brief</h3>
-                  <dl className="qb-summary-list">
-                    {summaryRows.map((r) => (
-                      <div key={r.label}>
-                        <dt>{r.label}</dt>
-                        <dd>{r.value || '—'}</dd>
-                      </div>
-                    ))}
-                    {draft.files.length > 0 && (
-                      <div>
-                        <dt>References</dt>
-                        <dd>{draft.files.length} file(s)</dd>
-                      </div>
-                    )}
-                  </dl>
+                <aside className="qb-spec" aria-label="Live brief summary">
+                  <div className="qb-spec-head">
+                    <span className="mono-label">Live specification</span>
+                    <h3 className="editorial">Your brief</h3>
+                    <div className="qb-spec-meter">
+                      <span className="qb-spec-meter-bar" aria-hidden="true">
+                        <span style={{ width: `${(completedSteps / STEPS.length) * 100}%` }} />
+                      </span>
+                      <em>{completedSteps} of {STEPS.length} steps complete</em>
+                    </div>
+                  </div>
+                  <SpecSheet groups={specGroups} files={draft.files.length} />
                   <p className="qb-note">Saved in this browser only. Nothing is sent by this site.</p>
                 </aside>
               </div>
 
-              <details className="qb-summary-mobile">
-                <summary>View brief summary</summary>
-                <dl className="qb-summary-list">
-                  {summaryRows.map((r) => (
-                    <div key={r.label}>
-                      <dt>{r.label}</dt>
-                      <dd>{r.value || '—'}</dd>
-                    </div>
-                  ))}
-                </dl>
+              <details className="qb-spec-mobile">
+                <summary>
+                  <span>Project specification</span>
+                  <span className="qb-spec-mobile-count">
+                    {completedSteps} of {STEPS.length} complete
+                  </span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </summary>
+                <div className="qb-spec-mobile-body">
+                  <SpecSheet groups={specGroups} files={draft.files.length} />
+                </div>
               </details>
             </>
           )}

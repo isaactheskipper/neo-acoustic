@@ -1,6 +1,41 @@
 /* Print: the company profile page exports as a clean PDF. */
 
 @media print {
+  /* Print always uses ink on white, even when the screen theme is dark. */
+  :root,
+  :root[data-theme='dark'] {
+    color-scheme: light;
+    --theme-bg: #fff;
+    --theme-surface: #fff;
+    --theme-surface-2: #fff;
+    --theme-surface-3: #fff;
+    --theme-elevated: #fff;
+    --theme-text: #000;
+    --theme-text-strong: #000;
+    --theme-muted: #333;
+    --theme-muted-2: #444;
+    --theme-border: #bbb;
+    --theme-border-strong: #777;
+    --theme-border-hover: #000;
+    --theme-accent: #77573a;
+    --theme-accent-deep: #000;
+    --theme-accent-bright: #000;
+    --theme-accent-soft: transparent;
+    --theme-field: #fff;
+    --theme-field-focus: #fff;
+    --theme-selected: #f2efe8;
+    --theme-chip-active-bg: #000;
+    --theme-chip-active-fg: #fff;
+    --theme-success: #000;
+    --theme-success-soft: #fff;
+    --theme-success-bg: #fff;
+    --theme-danger: #000;
+    --theme-danger-soft: #fff;
+    --theme-shadow-1: none;
+    --theme-shadow-2: none;
+    --theme-shadow-3: none;
+  }
+
   .utility-bar,
   .site-header,
   .site-footer,

@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Seo } from '../components/Seo'
 import { company, mission, qualityAssurance, values, vision, process } from '../data/company'
 import { services } from '../data/services'
@@ -22,11 +22,11 @@ export default function CompanyProfile() {
           <h1 style={{ marginTop: 16 }}>{company.name}</h1>
           <p className="lead" style={{ marginTop: 16 }}>{company.summary}</p>
           <div className="cta-actions no-print" style={{ marginTop: 'var(--spacing-6)' }}>
-            <button type="button" className="btn btn-signal" onClick={() => window.print()}>
-              <span className="btn-icon">
-                <Printer size={16} aria-hidden="true" />
-              </span>
+            <button type="button" className="btn btn-detail" onClick={() => window.print()}>
               Print / save as PDF
+              <span className="btn-detail-icon" aria-hidden="true">
+                <ArrowUpRight size={16} />
+              </span>
             </button>
           </div>
         </div>

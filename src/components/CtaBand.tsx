@@ -31,16 +31,14 @@ export function CtaBand({
         <div className="cta-side">
           <p>{copy}</p>
           <div className="cta-actions">
-            <Link to={primaryTo} className="btn btn-signal">
+            <Link to={primaryTo} className="btn btn-detail">
               {primaryLabel}
-              <span className="btn-icon">
-                <ArrowUpRight size={16} aria-hidden="true" />
+              <span className="btn-detail-icon" aria-hidden="true">
+                <ArrowUpRight size={16} />
               </span>
             </Link>
             <a href={company.phoneHref} className="btn btn-ghost-light">
-              <span className="btn-icon">
-                <Phone size={15} aria-hidden="true" />
-              </span>
+              <Phone size={15} aria-hidden="true" />
               {company.phone}
             </a>
           </div>

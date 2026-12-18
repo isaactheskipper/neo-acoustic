@@ -6,24 +6,23 @@
    Wave 3 adds the premium editorial layer: Cormorant Garamond for
    expressive statements, and supporting material tones (espresso,
    champagne, limestone, warm grey, walnut) drawn from the same family.
+   Wave 4 splits fixed brand/dark-band tokens from theme-scoped semantic
+   roles so the whole site can switch between the light ivory palette and
+   the architectural dark palette without inverting dark feature bands.
    ========================================================================== */
 
 :root {
-  /* ---------- Palette ---------- */
-  --ink: #1a1b17;
-  --ink-2: #22231e;
-  --ink-3: #2c2d26;
-  --steel: #3a3b33;
-  --steel-2: #4a4b42;
+  /* ---------- Fixed brand palette ----------
+     The five locked Neo values plus supporting material tones. These never
+     change with the theme; semantic roles below decide where they are used. */
+  --ivory: #f4f0e8;
+  --charcoal: #252522;
+  --stone: #d5c5aa;
+  --deep: #171815;
+  --bronze: #967653;
+  --bronze-deep: #77573a;
+  --bronze-bright: #c9a26f;
 
-  --paper: #f4f0e8;
-  --paper-2: #ece5d6;
-  --paper-3: #e0d8c6;
-  --concrete: #cfc7b2;
-  --concrete-2: #b3ab97;
-
-  /* Supporting material tones — extensions of the warm identity, used as
-     secondary surfaces, never as new brand colours. */
   --espresso: #262019;        /* deep espresso — dramatic sections, CTA band */
   --espresso-2: #322a20;      /* lifted espresso for layered dark surfaces */
   --walnut: #3e2f20;          /* dark walnut — joinery accent surfaces */
@@ -31,27 +30,120 @@
   --limestone: #e9e2d3;       /* natural limestone — soft alternate surface */
   --warm-grey: #8f887a;       /* warm grey — quiet metadata on light grounds */
 
-  /* Bronze carries the accent role Kens gives its signal colour:
-     nav underlines, active states, mono-labels, selection rings. */
-  --signal: #967653;
-  --signal-deep: #77573a;
-  --signal-bright: #c9a26f;
-  --signal-soft: rgba(150, 118, 83, 0.12);
+  --steel: #3a3b33;
+  --steel-2: #4a4b42;
+  --neutral-deep: #171815;
+  --success-fixed: #3e6b4f;
+  --danger-fixed: #a03b2e;
 
-  --muted: #4c4c45;
-  --muted-2: #6d6b60;
+  /* ---------- Fixed dark-band tokens ----------
+     Dark bands (utility bar, mega intro, mobile drawer, footer, hero,
+     industries, CTA band, specification sheet, media tags) stay dark in
+     both themes and always carry ivory text. */
+  --band-deep: #171815;
+  --band-charcoal: #22231f;
+  --band-elevated: #30312d;
+  --band-espresso: #262019;
   --on-dark: #f4f0e8;
-  --on-dark-muted: #b6b1a4;
-
-  --line: rgba(26, 27, 23, 0.14);
-  --line-strong: rgba(26, 27, 23, 0.3);
+  --on-dark-muted: #c9c2b7;
   --line-dark: rgba(244, 240, 232, 0.16);
   --line-dark-strong: rgba(244, 240, 232, 0.34);
+  --line-dark-subtle: rgba(244, 240, 232, 0.08);
+  --on-dark-faint: rgba(244, 240, 232, 0.58);
+  --on-dark-step: rgba(213, 197, 170, 0.72);
+  --btn-detail-icon-bg: rgba(244, 240, 232, 0.18);
 
-  --success: #3e6b4f;
-  --success-soft: #e4ecE4;
-  --danger: #a03b2e;
-  --danger-soft: #f3e2de;
+  /* ---------- Theme: light (default) ---------- */
+  color-scheme: light;
+
+  --theme-bg: #f4f0e8;
+  --theme-surface: #f4f0e8;
+  --theme-surface-2: #ece5d6;
+  --theme-surface-3: #e0d8c6;
+  --theme-elevated: #fbf8f2;
+
+  --theme-field: rgba(255, 255, 255, 0.55);
+  --theme-field-focus: #fffdf9;
+  --theme-selected: #ece3d2;
+  --theme-hover: rgba(37, 37, 34, 0.045);
+  --theme-row-hover: rgba(255, 255, 255, 0.36);
+  --theme-review: rgba(255, 255, 255, 0.5);
+  --theme-dropzone: rgba(213, 197, 170, 0.16);
+  --theme-icon-tile: rgba(255, 255, 255, 0.6);
+
+  --theme-border: rgba(37, 37, 34, 0.14);
+  --theme-border-strong: rgba(37, 37, 34, 0.3);
+  --theme-border-hover: #252522;
+
+  --theme-text: #252522;
+  --theme-text-strong: #171815;
+  --theme-muted: #4c4c45;
+  --theme-muted-2: #66645b;
+
+  --theme-accent: #967653;
+  --theme-accent-deep: #77573a;
+  --theme-accent-bright: #c9a26f;
+  --theme-accent-soft: rgba(150, 118, 83, 0.12);
+
+  --theme-concrete: #cfc7b2;
+  --theme-concrete-2: #b3ab97;
+  --theme-focus: #77573a;
+
+  --theme-success: #3e6b4f;
+  --theme-success-soft: #e4ece4;
+  --theme-success-bg: rgba(62, 107, 79, 0.07);
+  --theme-danger: #9c392c;
+  --theme-danger-soft: #f3e2de;
+
+  --theme-chip-active-bg: #252522;
+  --theme-chip-active-fg: #f4f0e8;
+
+  --theme-shadow-1: 0 1px 2px rgba(26, 27, 23, 0.08);
+  --theme-shadow-2: 0 22px 44px -28px rgba(26, 27, 23, 0.42);
+  --theme-shadow-3: 0 30px 70px -36px rgba(26, 27, 23, 0.55);
+  --theme-menu-shadow: 0 20px 44px -30px rgba(26, 27, 23, 0.42);
+  --theme-card-hover-shadow: 0 12px 24px -18px rgba(26, 27, 23, 0.45);
+
+  --theme-selection-bg: #967653;
+  --theme-selection-fg: #f4f0e8;
+
+  /* Fixed dark overlays used on photographs and media tags (both themes). */
+  --overlay-media: rgba(23, 24, 21, 0.82);
+  --overlay-media-strong: rgba(23, 24, 21, 0.9);
+  --overlay-media-gradient: linear-gradient(180deg, transparent, rgba(23, 24, 21, 0.9));
+  --theme-header-shadow: 0 12px 30px -24px rgba(26, 27, 23, 0.5);
+
+  --brand-mark-bg: #252522;
+  --brand-mark-fg: #f4f0e8;
+  --brand-mark-line: #967653;
+
+  /* ---------- Legacy aliases mapped to theme roles ----------
+     Keeps component rules consistent; dark-band rules use the fixed tokens
+     above instead of these aliases. */
+  --ink: var(--theme-text);
+  --ink-2: var(--band-charcoal);
+  --ink-3: #2c2d26;
+  --paper: var(--theme-bg);
+  --paper-2: var(--theme-surface-2);
+  --paper-3: var(--theme-surface-3);
+  --concrete: var(--theme-concrete);
+  --concrete-2: var(--theme-concrete-2);
+  --muted: var(--theme-muted);
+  --muted-2: var(--theme-muted-2);
+  --line: var(--theme-border);
+  --line-strong: var(--theme-border-strong);
+  --signal: var(--theme-accent);
+  --signal-deep: var(--theme-accent-deep);
+  --signal-bright: var(--theme-accent-bright);
+  --signal-soft: var(--theme-accent-soft);
+  --success: var(--theme-success);
+  --success-soft: var(--theme-success-soft);
+  --danger: var(--theme-danger);
+  --danger-soft: var(--theme-danger-soft);
+  --focus: var(--theme-focus);
+  --shadow-1: var(--theme-shadow-1);
+  --shadow-2: var(--theme-shadow-2);
+  --shadow-3: var(--theme-shadow-3);
 
   /* ---------- Type ----------
      General Sans  — navigation, buttons, functional headings, labels
@@ -129,25 +221,83 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 0.16s;
   --dur: 0.28s;
+  --dur-detail: 0.4s;
   --dur-slow: 0.6s;
-
-  /* ---------- Signature button (pill, bronze) ---------- */
-  --btn-sig-bg: #967653;          /* warm bronze */
-  --btn-sig-fg: #F4F0E8;          /* ivory */
-  --btn-sig-hover-bg: #D5C5AA;    /* warm stone */
-  --btn-sig-hover-fg: #252522;    /* charcoal */
-  --btn-icon-size: 36px;          /* circular icon container */
-  --dur-btn: 0.4s;                /* smooth button transition */
-  --radius-pill: 9999px;          /* pill silhouette */
 
   /* ---------- Layers ---------- */
   --z-header: 100;
   --z-menu: 120;
   --z-drawer: 200;
   --z-skip: 300;
+}
 
-  --focus: var(--signal-deep);
-  --shadow-1: 0 1px 2px rgba(26, 27, 23, 0.08);
-  --shadow-2: 0 22px 44px -28px rgba(26, 27, 23, 0.42);
-  --shadow-3: 0 30px 70px -36px rgba(26, 27, 23, 0.55);
+/* ---------- Theme: dark (explicit HTML data-theme wins) ----------
+   Architectural dark palette: deep #171815 main ground, #22231F secondary,
+   #30312D elevated surfaces, #F4F0E8 text, #C9C2B7 secondary text and
+   #B99A73 bronze accent. Dark feature bands above stay on fixed tokens. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --theme-bg: #171815;
+  --theme-surface: #22231f;
+  --theme-surface-2: #22231f;
+  --theme-surface-3: #30312d;
+  --theme-elevated: #30312d;
+
+  --theme-field: #1c1d1a;
+  --theme-field-focus: #252622;
+  --theme-selected: #3a332a;
+  --theme-hover: rgba(244, 240, 232, 0.05);
+  --theme-row-hover: rgba(244, 240, 232, 0.045);
+  --theme-review: #1c1d1a;
+  --theme-dropzone: rgba(185, 154, 115, 0.08);
+  --theme-icon-tile: #1c1d1a;
+
+  --theme-border: rgba(244, 240, 232, 0.14);
+  --theme-border-strong: rgba(244, 240, 232, 0.28);
+  --theme-border-hover: #f4f0e8;
+
+  --theme-text: #f4f0e8;
+  --theme-text-strong: #f4f0e8;
+  --theme-muted: #c9c2b7;
+  --theme-muted-2: #aaa49a;
+
+  --theme-accent: #b99a73;
+  --theme-accent-deep: #d3b68e;
+  --theme-accent-bright: #d3b68e;
+  --theme-accent-soft: rgba(185, 154, 115, 0.16);
+
+  --theme-concrete: #3a3b34;
+  --theme-concrete-2: #5b5a50;
+  --theme-focus: #c9a26f;
+
+  --theme-success: #93c6a3;
+  --theme-success-soft: rgba(62, 107, 79, 0.24);
+  --theme-success-bg: rgba(147, 198, 163, 0.08);
+  --theme-danger: #f0a393;
+  --theme-danger-soft: rgba(160, 59, 46, 0.26);
+
+  --theme-chip-active-bg: #f4f0e8;
+  --theme-chip-active-fg: #171815;
+
+  --theme-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --theme-shadow-2: 0 22px 44px -28px rgba(0, 0, 0, 0.7);
+  --theme-shadow-3: 0 30px 70px -36px rgba(0, 0, 0, 0.8);
+  --theme-menu-shadow: 0 20px 44px -30px rgba(0, 0, 0, 0.65);
+  --theme-card-hover-shadow: 0 12px 24px -18px rgba(0, 0, 0, 0.65);
+
+  --theme-selection-bg: #967653;
+  --theme-selection-fg: #f4f0e8;
+  --theme-header-shadow: 0 12px 30px -24px rgba(0, 0, 0, 0.7);
+
+  --brand-mark-bg: #f4f0e8;
+  --brand-mark-fg: #171815;
+  --brand-mark-line: #b99a73;
+
+  --limestone: #22231f;
+  --warm-grey: #aaa49a;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }

@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test'
 
 test('1. homepage reaches a service page', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Interiors, acoustics & joinery.')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('one team')
   // On small screens an overlay link covers the row; force reaches the title link.
   await page.locator('a.service-row-title', { hasText: 'Interior Design' }).first().click({ force: true })
   await expect(page).toHaveURL(/\/services\/interior-design$/)

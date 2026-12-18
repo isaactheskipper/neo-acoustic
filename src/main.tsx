@@ -12,6 +12,7 @@ import './styles/editorial.css'
 import './styles/print.css'
 
 import App from './App'
+import { ThemeProvider } from './components/ThemeProvider'
 
 /* The basename keeps route matching and generated links correct both in dev
    (BASE_URL '/') and in the GitHub Pages build (BASE_URL '/neo-acoustic/',
@@ -19,7 +20,9 @@ import App from './App'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <App />
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,
 )

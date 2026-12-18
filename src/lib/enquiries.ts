@@ -161,8 +161,11 @@ class LocalEnquiryStore implements EnquiryStore {
   private write(rows: Enquiry[]): void {
     try {
       localStorage.setItem(KEY, JSON.stringify(rows))
-    } catch {
-      /* storage full or unavailable: the session keeps working in memory */
+    } catch (error) {
+      /* Let callers report failed writes honestly instead of claiming success. */
+      throw new Error('Browser storage is unavailable or full; the enquiry was not saved.', {
+        cause: error,
+      })
     }
   }
 

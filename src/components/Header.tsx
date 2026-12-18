@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MapPin, Menu, Phone } from
 import { services } from '../data/services'
 import { company } from '../data/company'
 import { MobileNav } from './MobileNav'
+import { ThemeToggle } from './ThemeToggle'
 
 /* Header structure and interaction model transferred from the Kens Metal
    reference: utility bar, sticky paper header, mega-panel dropdown with a
@@ -108,9 +109,9 @@ export function Header() {
         <div className="container header-inner">
           <Link className="brand" to="/" aria-label={`${company.shortName} — home`}>
             <svg className="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
-              <rect width="64" height="64" rx="10" fill="#1a1b17" />
-              <path d="M18 46V18h4.8l12.4 19.2V18H40v28h-4.7L22.9 26.6V46H18z" fill="#f4f0e8" />
-              <rect x="18" y="50" width="28" height="3" rx="1.5" fill="#967653" />
+              <rect className="brand__mark-bg" width="64" height="64" rx="10" />
+              <path className="brand__mark-fg" d="M18 46V18h4.8l12.4 19.2V18H40v28h-4.7L22.9 26.6V46H18z" />
+              <rect className="brand__mark-line" x="18" y="50" width="28" height="3" rx="1.5" />
             </svg>
             <span className="brand__name">
               Neo Acoustic <span aria-hidden="true">&amp;</span> Interiors
@@ -194,10 +195,11 @@ export function Header() {
           </nav>
 
           <div className="header-actions">
-            <Link to="/brief" className="btn btn-signal header-cta">
+            <ThemeToggle />
+            <Link to="/brief" className="btn btn-detail header-cta">
               Discuss your project
-              <span className="btn-icon">
-                <ArrowUpRight size={16} aria-hidden="true" />
+              <span className="btn-detail-icon" aria-hidden="true">
+                <ArrowUpRight size={16} />
               </span>
             </Link>
             <button

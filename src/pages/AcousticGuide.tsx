@@ -123,10 +123,10 @@ export default function AcousticGuide() {
                     </p>
                   </div>
                 )}
-                <Link className="btn btn-signal btn-block" to={`/brief?service=${encodeURIComponent('Acoustic Solutions')}`}>
+                <Link className="btn btn-detail btn-block" to={`/brief?service=${encodeURIComponent('Acoustic Solutions')}`}>
                   Discuss an acoustic project
-                  <span className="btn-icon">
-                    <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="btn-detail-icon" aria-hidden="true">
+                    <ArrowUpRight size={16} />
                   </span>
                 </Link>
               </div>

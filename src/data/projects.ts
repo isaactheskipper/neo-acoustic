@@ -22,6 +22,8 @@ export type Project = {
   scope: string[]
   approach: string[]
   gallery: { src: string; alt: string }[]
+  /* Per-image focal point for the uniform 3:2 card crop (CSS object-position). */
+  imagePosition: string
   note: string
 }
 
@@ -57,6 +59,7 @@ export const projects: Project[] = [
       { src: officeWorkspace, alt: 'A long meeting table under glass-walled offices' },
       { src: officeInterior, alt: 'A bright lounge with pale chairs, a black floor lamp and tall windows' },
     ],
+    imagePosition: 'center 44%',
     note: 'Illustrative imagery: the company publishes no project photography. Scope restated from the company’s published project page.',
   },
   {
@@ -84,6 +87,7 @@ export const projects: Project[] = [
       { src: churchInterior, alt: 'A church nave with stained-glass windows and hanging lamps' },
       { src: auditoriumHall, alt: 'A dim auditorium hall with stage lighting and a microphone stand' },
     ],
+    imagePosition: 'center 38%',
     note: 'Illustrative imagery: the company publishes no project photography. Scope restated from the company’s published project page.',
   },
   {
@@ -112,6 +116,7 @@ export const projects: Project[] = [
       { src: classroomLearning, alt: 'Pupils at desks facing a teacher at a whiteboard' },
       { src: classroom, alt: 'An empty classroom with rows of desks and a blackboard' },
     ],
+    imagePosition: 'center 34%',
     note: 'Illustrative imagery: the company publishes no project photography. Scope restated from the company’s published project page.',
   },
   {
@@ -140,6 +145,7 @@ export const projects: Project[] = [
       { src: hotelRoom, alt: 'A hotel room with a sofa, red cushions and a bed behind a screen' },
       { src: hotelBedroom, alt: 'A warm hotel bedroom with a wooden bed and garden view' },
     ],
+    imagePosition: 'center 56%',
     note: 'Illustrative imagery: the company publishes no project photography. Scope restated from the company’s published project page.',
   },
 ]

@@ -17,17 +17,14 @@ export default function NotFound() {
               one click away.
             </p>
             <div className="cta-actions">
-              <Link className="btn btn-signal" to="/">
+              <Link className="btn btn-detail" to="/">
                 Back to home
-                <span className="btn-icon">
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                <span className="btn-detail-icon" aria-hidden="true">
+                  <ArrowUpRight size={16} />
                 </span>
               </Link>
               <Link className="btn btn-outline" to="/contact">
                 Contact us
-                <span className="btn-icon">
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </span>
               </Link>
             </div>
           </div>

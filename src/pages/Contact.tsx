@@ -247,10 +247,10 @@ export default function Contact() {
               </div>
               <div className="qb-actions">
                 <span />
-                <button className="btn btn-signal" type="submit">
+                <button className="btn btn-detail" type="submit">
                   Send enquiry
-                  <span className="btn-icon">
-                    <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="btn-detail-icon" aria-hidden="true">
+                    <ArrowUpRight size={16} />
                   </span>
                 </button>
               </div>

@@ -8,67 +8,6 @@ import { projects } from '../data/projects'
 
 const CATEGORIES = ['All', ...Array.from(new Set(projects.map((p) => p.category)))]
 
-/* ---------- Accessible custom category dropdown ---------- */
-function CategoryDropdown({
-  value,
-  onChange,
-}: {
-  value: string
-  onChange: (next: string) => void
-}) {
-  const [open, setOpen] = useState(false)
-
-  return (
-    <div className="category-dropdown" role="none">
-      <button
-        type="button"
-        className={`category-dropdown-trigger${open ? ' is-open' : ''}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label="Filter projects by category"
-        onClick={() => setOpen((o) => !o)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setOpen(false)
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            setOpen((o) => !o)
-          }
-        }}
-      >
-        <span className="category-dropdown-value">{value}</span>
-        <span className="category-dropdown-chevron">
-          <ChevronDown size={16} aria-hidden="true" />
-        </span>
-      </button>
-      <div
-        role="listbox"
-        aria-label="Project categories"
-        className={`category-dropdown-list${open ? ' is-open' : ''}`}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setOpen(false)
-        }}
-      >
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            role="option"
-            aria-selected={value === c}
-            className={`category-dropdown-option${value === c ? ' is-selected' : ''}`}
-            onClick={() => {
-              onChange(c)
-              setOpen(false)
-            }}
-          >
-            {c}
-            {value === c && <span className="category-dropdown-check">&#x2713;</span>}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 export default function Projects() {
   const [category, setCategory] = useState('All')
   const [query, setQuery] = useState('')
@@ -107,44 +46,86 @@ export default function Projects() {
       <section className="section texture-stone">
         <div className="container">
           <div className="catalog-toolbar">
-            <CategoryDropdown value={category} onChange={setCategory} />
-            <div className="search-field" style={{ width: 340, minWidth: 260 }}>
-              <Search size={17} aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects, sectors, services…"
-                aria-label="Search projects"
-              />
-              {query && (
-                <button type="button" className="search-clear" onClick={() => setQuery('')} aria-label="Clear search">
-                  <X size={16} aria-hidden="true" />
-                </button>
-              )}
+            <div className="catalog-control">
+              <label className="catalog-label" htmlFor="project-category">
+                Category
+              </label>
+              <div className="catalog-select-wrap">
+                <select
+                  id="project-category"
+                  className="catalog-select"
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="catalog-select-icon" size={17} aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="catalog-control catalog-control--search">
+              <label className="catalog-label" htmlFor="project-search">
+                Search
+              </label>
+              <div className="search-field">
+                <Search size={17} aria-hidden="true" />
+                <input
+                  id="project-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Projects, sectors, services…"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    className="search-clear"
+                    onClick={() => setQuery('')}
+                    aria-label="Clear search"
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
           {visible.length === 0 ? (
-            <div className="empty-state">
+            <div className="empty-state" role="status">
               <h3>No projects match</h3>
               <p>
                 Try a different sector or search term — or clear the filters to see all four
                 published projects.
               </p>
-              <p style={{ marginTop: 16 }}>
-                <button type="button" className="link-arrow" onClick={() => { setCategory('All'); setQuery('') }}>
+              <p className="empty-state__action">
+                <button
+                  type="button"
+                  className="link-arrow"
+                  onClick={() => {
+                    setCategory('All')
+                    setQuery('')
+                  }}
+                >
                   Clear filters
                 </button>
               </p>
             </div>
           ) : (
-            <div className="journal-grid">
+            <div className="journal-grid journal-grid--projects" aria-live="polite">
               {visible.map((p, i) => (
-                <Link key={p.slug} className="card" to={`/projects/${p.slug}`}>
+                <Link key={p.slug} className="card project-card" to={`/projects/${p.slug}`}>
                   <div className="card__media">
                     <span className="card-index">{String(i + 1).padStart(2, '0')}</span>
-                    <img src={p.gallery[0].src} alt={p.gallery[0].alt} loading="lazy" />
+                    <img
+                      src={p.gallery[0].src}
+                      alt={p.gallery[0].alt}
+                      loading="lazy"
+                      style={{ objectPosition: p.imagePosition }}
+                    />
                   </div>
                   <div className="card__body">
                     <div className="card__meta">
@@ -152,9 +133,10 @@ export default function Projects() {
                       <span>{p.location}</span>
                     </div>
                     <h2>{p.name}</h2>
-                    <p>{p.description}</p>
+                    <p className="card__desc">{p.description}</p>
+                    <p className="card__services">{p.services.join(' · ')}</p>
                     <div className="card__foot">
-                      <span>{p.services.join(' · ')}</span>
+                      <span>Read the case</span>
                       <ArrowUpRight size={16} aria-hidden="true" className="card__link-arrow" />
                     </div>
                   </div>
@@ -163,7 +145,7 @@ export default function Projects() {
             </div>
           )}
 
-          <p className="mono" style={{ marginTop: 'var(--spacing-8)', color: 'var(--muted-2)' }}>
+          <p className="mono catalog-note">
             All imagery on this site is illustrative: the company publishes no project photography,
             and none of these pictures is presented as a completed Neo project.
           </p>

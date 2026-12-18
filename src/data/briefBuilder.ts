@@ -65,6 +65,19 @@ export const YES_NO = ['Yes', 'No', 'Not sure'] as const
 
 export const STEPS = ['Type', 'Services', 'Specs', 'Location', 'Budget', 'References', 'Contact', 'Review'] as const
 
+/* Full step titles for the progress rail, the mobile progress header and the
+   review headings. Additive alongside STEPS/STEP_LABELS — nothing removed. */
+export const STEP_TITLES = [
+  'Project type',
+  'Services required',
+  'Project specifications',
+  'Location',
+  'Budget & timeline',
+  'References & attachments',
+  'Contact information',
+  'Review & submit',
+] as const
+
 export const MAX_FILES = 5
 export const MAX_FILE_BYTES = 5 * 1024 * 1024
 export const STORE_BYTES = 1_000_000
