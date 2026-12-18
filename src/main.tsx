@@ -13,9 +13,12 @@ import './styles/print.css'
 
 import App from './App'
 
+/* The basename keeps route matching and generated links correct both in dev
+   (BASE_URL '/') and in the GitHub Pages build (BASE_URL '/neo-acoustic/',
+   set via VITE_BASE in CI). */
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <App />
     </BrowserRouter>
   </StrictMode>,
